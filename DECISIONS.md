@@ -38,7 +38,7 @@ One line per entry, linking to its file, with what superseded it. Lines added be
 - [D-028](docs/decisions/D-028.md) Web dependencies
 - [D-029](docs/decisions/D-029.md) Dependency age floor
 - [D-030](docs/decisions/D-030.md) Maximum length of `model`
-- [D-031](docs/decisions/D-031.md) Scope for done
+- [D-031](docs/decisions/D-031.md) Scope for done (amended by D-124: Prometheus metrics leave the stretch list)
 - [D-032](docs/decisions/D-032.md) Raw httpx for provider calls, not the Anthropic SDK
 - [D-033](docs/decisions/D-033.md) Claude API version `2026-10-21`; `temperature` and `top_p` rejected in the adapter
 - [D-034](docs/decisions/D-034.md) Claude adapter timeouts
@@ -66,7 +66,7 @@ One line per entry, linking to its file, with what superseded it. Lines added be
 - [D-056](docs/decisions/D-056.md) The breaker counts each attempt; timeouts, unavailable and auth failures count, rate limits and bad requests do not
 - [D-057](docs/decisions/D-057.md) Trip rule: 15 failures in the last 20 outcomes; 30 s cooldown; one probe
 - [D-058](docs/decisions/D-058.md) The router checks the breaker before every attempt; a refused request gets 503 `provider_circuit_open`
-- [D-059](docs/decisions/D-059.md) One log line per breaker state change (the `ts` format superseded by D-082)
+- [D-059](docs/decisions/D-059.md) One log line per breaker state change (the `ts` format superseded by D-082; revisited by D-127: the line stays beside the breaker gauge)
 - [D-060](docs/decisions/D-060.md) Everything but a bad request falls back
 - [D-061](docs/decisions/D-061.md) One deadline for the whole request; a non-last entry leaves 30 s; attempts number per entry
 - [D-062](docs/decisions/D-062.md) The router checks the client before every retry and fallback attempt; 499 when it is gone
@@ -131,6 +131,15 @@ One line per entry, linking to its file, with what superseded it. Lines added be
 - [D-121](docs/decisions/D-121.md) The run protocol: pre-registered runs in a fixed order, three repetitions, median and range, no quiet reruns (amended after the first pass: the laptop went into standby, 27 runs rerun, a standby guard in the runner)
 - [D-122](docs/decisions/D-122.md) Analysis: `lgwload`, standard library only; the accounting cross-check; measurement 8's chart (amended: k6's own messages; requests refused before auth, the first pass's tables, power events)
 - [D-123](docs/decisions/D-123.md) Resume bullet 2 cites measurement 8, not measurement 4's A and B
+- [D-124](docs/decisions/D-124.md) Prometheus metrics leave the stretch list and become milestone M19; the definition of done does not change (amends D-031)
+- [D-125](docs/decisions/D-125.md) prometheus-client 0.26.0, and the Prometheus server image v3.16.0, both under the age floor
+- [D-126](docs/decisions/D-126.md) `/metrics` is served by prometheus-client's own threaded HTTP server on a separate port, started in the lifespan; never on port 8000
+- [D-127](docs/decisions/D-127.md) The ten metrics: what moves each one, and every label's values
+- [D-128](docs/decisions/D-128.md) Cardinality and tenant leakage: every label value from a bounded set; no tenant, key, request or content in the metrics
+- [D-129](docs/decisions/D-129.md) Histogram buckets: 1 ms to 120 s, finer below 50 ms, with edges at the router's 30, 60 and 90 s
+- [D-130](docs/decisions/D-130.md) Metrics are per process; multiprocess mode is not built; updating a metric never fails a request or waits
+- [D-131](docs/decisions/D-131.md) Prometheus in Compose: scrapes the api on the Compose network every 5 s; its UI on 127.0.0.1:9090 only; the metrics port is not published
+- [D-132](docs/decisions/D-132.md) Measurement 1 again with metrics on: nine pre-registered runs in their own catalog, the same protocol, and a fixed rule for the resume figure
 
 ## Entry format
 
