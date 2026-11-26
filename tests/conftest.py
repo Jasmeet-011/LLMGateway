@@ -28,7 +28,8 @@ the existing startup tests already see. A port with nothing behind it was used b
 shed (D-106, amended before M17) and is not now: Windows takes over a second to refuse it, so
 the take times out and the request would be a 503 there and a 200 on Linux. Tests of the new
 settings set or remove the variables themselves. Integration tests keep the real environment,
-because the Compose commands they run read it.
+because the Compose commands they run read it. M19 adds the two metrics variables to the same
+cleaning: the address is removed and the port is set to one nothing listens on.
 
 `CompleteOnly` and `all_logs` are shared helpers. `stream` joined the adapter protocol
 in M12 (D-067), so a fake written for `complete` inherits `CompleteOnly` to stay a
@@ -136,6 +137,14 @@ async def closing_server() -> AsyncIterator[int]:
         await server.wait_closed()
 
 
+def unused_port() -> int:
+    """A port the OS has just handed out and nobody listens on."""
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port: int = probe.getsockname()[1]
+    return port
+
+
 @pytest.fixture(autouse=True)
 def gateway_environment(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
     """A Redis that refuses its clients and no M16 tuning variables, except for integration."""
@@ -145,6 +154,12 @@ def gateway_environment(request: pytest.FixtureRequest, monkeypatch: pytest.Monk
     monkeypatch.setenv("LLMGATEWAY_REDIS_URL", f"redis://127.0.0.1:{port}/0")
     for name in RATE_LIMIT_VARIABLES:
         monkeypatch.delenv(name, raising=False)
+    # M19 (D-126): a served `main.app` starts its metrics server on LLMGATEWAY_METRICS_PORT. Each
+    # test gets a port nothing listens on, so a child that runs the lifespan never binds 9100,
+    # which a developer's own stack or a parallel worker may hold, and a shell's setting cannot
+    # change what a test sees. Tests of the two settings set or remove them themselves.
+    monkeypatch.setenv("LLMGATEWAY_METRICS_PORT", str(unused_port()))
+    monkeypatch.delenv("LLMGATEWAY_METRICS_ADDR", raising=False)
 
 
 OUTAGE_PREFIX = "test_zz_outage_"

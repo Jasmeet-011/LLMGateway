@@ -742,3 +742,121 @@ def test_both_outage_tests_are_still_collected_last_with_the_cache_tests_in_the_
         [POSTGRES_OUTAGE, REDIS_OUTAGE]
     )
     assert any("test_compose_stack_cache.py" in line for line in ids)
+
+
+# M19: the metrics tests, which run docker, read Prometheus's API on 127.0.0.1:9090 and try the
+# metrics port on 127.0.0.1:9100 (D-131). They read nothing from the repository before their first
+# request or docker command, and none of them stops a service.
+
+METRICS_INTEGRATION_FILE = TESTS_DIR / "test_compose_stack_metrics.py"
+
+
+@pytest.mark.parametrize("base_url", NOT_LOCAL)
+def test_the_metrics_tests_fail_before_any_docker_command_or_request_without_a_local_url(
+    tmp_path: Path, base_url: str | None
+) -> None:
+    run = _run_integration_file(tmp_path, base_url, METRICS_INTEGRATION_FILE)
+    _assert_every_test_failed(run, METRICS_INTEGRATION_FILE)
+    for case in run.cases:
+        assert VARIABLE in case.text, (case.name, case.text)
+    assert run.attempts == []
+
+
+@pytest.mark.parametrize("base_url", ["http://127.0.0.1:1", "http://localhost:1"])
+def test_the_metrics_tests_do_attempt_docker_or_a_connection_for_a_local_url(
+    tmp_path: Path, base_url: str
+) -> None:
+    run = _run_integration_file(tmp_path, base_url, METRICS_INTEGRATION_FILE)
+    _assert_every_test_failed(run, METRICS_INTEGRATION_FILE)
+    assert len(run.attempts) >= len(run.cases), run.output
+    docker_commands = [attempt for attempt in run.attempts if attempt.startswith("popen")]
+    assert docker_commands, run.output
+    assert all("docker" in attempt for attempt in docker_commands), docker_commands
+
+
+def test_the_metrics_tests_talk_to_prometheus_on_the_loopback_address_and_port_9090(
+    tmp_path: Path,
+) -> None:
+    run = _run_integration_file(tmp_path, "http://127.0.0.1:1", METRICS_INTEGRATION_FILE)
+    _assert_every_test_failed(run, METRICS_INTEGRATION_FILE)
+    lookups = {attempt for attempt in run.attempts if attempt.startswith("getaddrinfo")}
+    assert "getaddrinfo ('127.0.0.1', 9090)" in lookups, run.attempts
+    # Only the two loopback addresses of the stack: the base URL's and Prometheus's.
+    assert lookups <= {"getaddrinfo ('127.0.0.1', 1)", "getaddrinfo ('127.0.0.1', 9090)"}, lookups
+
+
+def test_the_prometheus_address_is_9090_on_the_loopback_address_and_is_guarded_first(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import compose_support
+
+    monkeypatch.delenv(VARIABLE, raising=False)
+    with pytest.raises(pytest.fail.Exception) as info:
+        compose_support.prometheus_url()
+    assert VARIABLE in str(info.value)
+    monkeypatch.setenv(VARIABLE, "http://127.0.0.1:8000")
+    assert compose_support.prometheus_url() == "http://127.0.0.1:9090"
+    monkeypatch.setenv(VARIABLE, "http://gateway.invalid:8000")
+    with pytest.raises(pytest.fail.Exception):
+        compose_support.prometheus_url()
+
+
+def test_no_metrics_test_is_an_outage_test() -> None:
+    # Exactly two tests are named `test_zz_outage_...` and run last (D-094, D-106); none of the
+    # metrics tests stops or pauses a service, so none may be.
+    source = METRICS_INTEGRATION_FILE.read_text(encoding="utf-8")
+    assert re.findall(r"^(?:async )?def (test_zz_outage_\w*)", source, flags=re.MULTILINE) == []
+    for word in ("stop", "pause", "kill", "restart", "down"):
+        assert not re.search(rf'compose\(\s*"{word}"', source), word
+
+
+def test_both_outage_tests_are_still_collected_last_with_the_metrics_tests_in_the_run(
+    tmp_path: Path,
+) -> None:
+    files = (
+        INTEGRATION_FILE,
+        AUTH_INTEGRATION_FILE,
+        CACHE_INTEGRATION_FILE,
+        METRICS_INTEGRATION_FILE,
+        RATELIMIT_INTEGRATION_FILE,
+        USAGE_INTEGRATION_FILE,
+        SUPPORT_FILE,
+    )
+    for file in files:
+        (tmp_path / file.name).write_text(file.read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "pytest.ini").write_text(INI, encoding="utf-8")
+    shutil.copy(TESTS_DIR / "conftest.py", tmp_path / "conftest.py")
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTEST_ADDOPTS", VARIABLE)}
+    # The command is fixed text and copies of this repo's own test files.
+    result = subprocess.run(  # noqa: S603
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-c",
+            str(tmp_path / "pytest.ini"),
+            "--rootdir",
+            str(tmp_path),
+            "-p",
+            "no:cacheprovider",
+            "-m",
+            "integration",
+            "--collect-only",
+            "-q",
+            *[str(tmp_path / f.name) for f in files if f is not SUPPORT_FILE],
+        ],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    ids = [line for line in result.stdout.splitlines() if "::" in line]
+    assert len(ids) == sum(_expected_count(file) for file in files if file is not SUPPORT_FILE), (
+        result.stdout
+    )
+    assert sum("zz_outage" in line for line in ids) == 2
+    assert sorted(line.rsplit("::", 1)[1] for line in ids[-2:]) == sorted(
+        [POSTGRES_OUTAGE, REDIS_OUTAGE]
+    )
+    assert any("test_compose_stack_metrics.py" in line for line in ids)

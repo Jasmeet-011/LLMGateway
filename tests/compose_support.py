@@ -87,6 +87,22 @@ def second_gateway_url() -> str:
     return local_url(f"http://127.0.0.1:{SECOND_GATEWAY_PORT}", what="the second gateway address")
 
 
+# Prometheus's UI, published by the stack on this loopback address only (D-131), and the gateway's
+# metrics port, which the stack must not publish at all.
+PROMETHEUS_PORT = 9090
+METRICS_PORT = 9100
+
+
+def prometheus_url() -> str:
+    """Prometheus's address, after the same guard as the stack's own (D-081, D-131).
+
+    Calls `base_url()` first, so a run with the variable unset or not local fails before any
+    docker command or request, exactly as every other integration test does.
+    """
+    base_url()
+    return local_url(f"http://127.0.0.1:{PROMETHEUS_PORT}", what="the Prometheus address")
+
+
 def bearer(key: str) -> dict[str, str]:
     return {"authorization": f"Bearer {key}"}
 
