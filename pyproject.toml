@@ -8,6 +8,7 @@ dependencies = [
     "asyncpg==0.32.0",
     "fastapi==0.143.1",
     "httpx==0.28.1",
+    "prometheus-client==0.26.0",
     "pydantic==2.14.1",
     "redis==8.1.0",
     "sqlalchemy[asyncio]==2.1.4",
