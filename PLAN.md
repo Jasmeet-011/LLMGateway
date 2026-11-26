@@ -140,9 +140,10 @@ Added by the owner on 2026-11-26, who approved building this one stretch item (D
   - `gateway_tokens_total`, counter: `instance`, `direction` (`input`, `output`), provider-reported tokens only, never the streaming estimate (D-101);
   - `gateway_cost_nanodollars_total`, counter: `instance`;
   - `gateway_usage_queue_depth`, gauge.
+  - Added by the owner on 2026-11-26, after the spec: `gateway_breaker_transitions_total`, counter: `instance`, `from_state`, `to_state` (the three breaker states), incremented on every state change where the gauge is set, because a 5 s scrape of the gauge misses a half-open state that lasts one probe (D-127, amended).
 - **Rules:** no tenant, key id, request id, prompt or model output in any label or metric; every label value from a bounded set (config instance names, aliases, fixed enums, HTTP codes). Histogram buckets cover both about 1 ms of gateway overhead and 60 s provider calls. Metrics are per process, like the breakers (D-055); multi-worker needs `prometheus_client`'s multiprocess mode, which is documented and not built. Updating a metric never fails a request or blocks the event loop.
 - **Proof:**
-  - each metric moves on its own path: 200, 4xx and 5xx; a cache hit, miss and bypass; a provider attempt of each outcome; a breaker going closed, open, half_open, closed shows 0, 2, 1, 0; a fallback; an allowed request, a 429 and a Redis outage; tokens and cost after a mock call; the queue depth;
+  - each metric moves on its own path: 200, 4xx and 5xx; a cache hit, miss and bypass; a provider attempt of each outcome; a breaker going closed, open, half_open, closed shows 0, 2, 1, 0 in the gauge and adds exactly 1 to each of those three transitions in `gateway_breaker_transitions_total`; a fallback; an allowed request, a 429 and a Redis outage; tokens and cost after a mock call; the queue depth;
   - `/metrics` answers on the metrics port without a key, and is 404 or not reachable on port 8000;
   - a test scrapes `/metrics` after traffic from two tenants and finds no tenant or key id anywhere in the output;
   - a Compose integration test: Prometheus's target for the gateway is up;
@@ -152,7 +153,7 @@ Added by the owner on 2026-11-26, who approved building this one stretch item (D
 - **Dependencies allowed:** `prometheus_client`, inside the `exclude-newer` age floor (D-029); if no allowed version exists, stop. The Prometheus server image for Compose, pinned like the others (D-079).
 - **Open issues to settle:** how `/metrics` is served on its own port (D-entry with the alternatives); cardinality and tenant leakage (D-entry); the histogram buckets (D-entry); the label value of a request that never reached the cache or the alias check; which rate-limit result a shed request (503 `rate_limit_timeout`) is; whether an abandoned attempt (cancelled, a bug, a client that left) is an attempt outcome; whether cache hits count as tokens; whether the limiter's and the cache's Redis breakers appear in the breaker gauge.
 - **Settled:** D-125 (prometheus-client 0.26.0, Prometheus v3.16.0), D-126 (the metrics server on its own port, in a thread; a bind failure fails open), D-127 (the ten metrics: `-` for a request with no accepted alias, `bypass` for one that never reached the cache, a shed request is `unavailable`, abandoned attempts and cache-hit tokens not counted, only config instances in the breaker gauge), D-128 (cardinality and tenant leakage), D-129 (buckets), D-130 (per process; an update never fails a request), D-131 (Prometheus in Compose and its integration tests), D-132 (the measurement 1 rerun).
-- **Needs owner, not built here:** a 30 s outage run with fallback on, watched in the Prometheus UI, for a README screenshot of `gateway_breaker_state`.
+- **Needs owner, not built here:** a 30 s outage run with fallback on, watched in the Prometheus UI, for a README screenshot: the gauge `gateway_breaker_state` going 0, 2, 0 (a 5 s scrape misses the one-probe half-open state), and `increase(gateway_breaker_transitions_total[1m])` by `from_state` and `to_state` showing the hop through `half_open`.
 
 ### M20 Public docs voice pass
 

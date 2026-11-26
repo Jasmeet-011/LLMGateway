@@ -133,13 +133,16 @@ One line per entry, linking to its file, with what superseded it. Lines added be
 - [D-123](docs/decisions/D-123.md) Resume bullet 2 cites measurement 8, not measurement 4's A and B
 - [D-124](docs/decisions/D-124.md) Prometheus metrics leave the stretch list and become milestone M19; the definition of done does not change (amends D-031)
 - [D-125](docs/decisions/D-125.md) prometheus-client 0.26.0, and the Prometheus server image v3.16.0, both under the age floor
-- [D-126](docs/decisions/D-126.md) `/metrics` is served by prometheus-client's own threaded HTTP server on a separate port, started in the lifespan; never on port 8000
-- [D-127](docs/decisions/D-127.md) The ten metrics: what moves each one, and every label's values
-- [D-128](docs/decisions/D-128.md) Cardinality and tenant leakage: every label value from a bounded set; no tenant, key, request or content in the metrics
+- [D-126](docs/decisions/D-126.md) `/metrics` is served by prometheus-client's own threaded HTTP server on a separate port, started in the lifespan; +
+
+- [D-127](docs/decisions/D-127.md) The ten metrics: what moves each one, and every label's values (amended: an eleventh, `gateway_breaker_transitions_total`, approved by the owner)
+- [D-128](docs/decisions/D-128.md) Cardinality and tenant leakage: every label value from a bounded set; +
+
 - [D-129](docs/decisions/D-129.md) Histogram buckets: 1 ms to 120 s, finer below 50 ms, with edges at the router's 30, 60 and 90 s
-- [D-130](docs/decisions/D-130.md) Metrics are per process; multiprocess mode is not built; updating a metric never fails a request or waits
+- [D-130](docs/decisions/D-130.md) Metrics are per process; multiprocess mode is not built; +
+
 - [D-131](docs/decisions/D-131.md) Prometheus in Compose: scrapes the api on the Compose network every 5 s; its UI on 127.0.0.1:9090 only; the metrics port is not published
-- [D-132](docs/decisions/D-132.md) Measurement 1 again with metrics on: nine pre-registered runs in their own catalog, the same protocol, and a fixed rule for the resume figure
+- [D-132](docs/decisions/D-132.md) Measurement 1 again with metrics on: nine pre-registered runs in their own catalog, the same protocol, and a fixed rule for the resume figure (amended before code: smoke runs listed per catalog; M18's outputs first, a missing metrics run stops the report)
 
 ## Entry format
 

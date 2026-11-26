@@ -228,7 +228,7 @@ An outcome counts only if the state has not changed since its call was allowed: 
 
 **The response cache's breaker (D-114).** A second breaker of the same class, one per worker, named `redis:cache`, with the same policy, guards the cache's own client and pool, so a cache problem can never open the limiter's breaker. The rules are the limiter's: a store error is a failure, and so is a timeout during which no other cache call succeeded; any reply is a success, a miss and a bad entry included; a cancellation is neutral. While it is open the cache sends nothing, the request is served as if not cacheable (`x-gateway-cache: bypass`) with a `cache_unavailable ... reason=circuit_open` line, and its state changes write the line below with `provider=redis:cache`.
 
-Every state change writes one line to `llmgateway.breaker` at WARNING, and nothing else does (D-059): `breaker_state_change ts=%s provider=%s from=%s to=%s reason=%s`, with `ts` in UTC to the millisecond with an explicit offset, such as `2026-11-04T21:00:00.123+00:00` (D-082), and `reason` the code on the diagram's arrow. None of it reaches a client. When an attempt trips the breaker, this line comes before that attempt's `attempt_failed` line. A config instance's breaker also sets `gateway_breaker_state` (0 closed, 1 half_open, 2 open) on every change; the two Redis breakers do not (section 14, D-127).
+Every state change writes one line to `llmgateway.breaker` at WARNING, and nothing else does (D-059): `breaker_state_change ts=%s provider=%s from=%s to=%s reason=%s`, with `ts` in UTC to the millisecond with an explicit offset, such as `2026-11-04T21:00:00.123+00:00` (D-082), and `reason` the code on the diagram's arrow. None of it reaches a client. When an attempt trips the breaker, this line comes before that attempt's `attempt_failed` line. A config instance's breaker also sets `gateway_breaker_state` (0 closed, 1 half_open, 2 open) and adds 1 to `gateway_breaker_transitions_total` for that change; the two Redis breakers do neither (section 14, D-127).
 
 ## 7. One request, step by step (target design)
 
@@ -319,7 +319,7 @@ src/llmgateway/
 | Process memory | Circuit breaker state, one per config instance in each worker, lost on restart (D-055); one more per worker for the rate limiter's Redis, with the time of its last successful take (D-106) |
 | Postgres | The `usage_records` table: one row per adapter attempt, with tenant, key id, alias, instance, model, attempt, outcome, token counts and cost in nano-dollars (D-095, D-099), and for a stream cut short the characters delivered and an estimated output token count (D-101); also one row per cache hit, with `cache_hit` true and cost 0 (D-113). Created by migration 0002, extended by 0003 and 0004; written in batches by one writer task per worker |
 | Process memory | Usage records waiting to be written, at most 10,000 per worker; lost if the process dies (D-099) |
-| Process memory | Metric values, one registry per worker, from zero at every start (D-130); scraped from the metrics port, never stored by the gateway |
+| Process memory | Metric values (eleven metrics), one registry per worker, from zero at every start (D-130); scraped from the metrics port, never stored by the gateway |
 | Prometheus (Compose) | Scraped metric series, in the `prometheus` service's anonymous volume (D-131); no tenant, key or request id among them (D-128) |
 | The package | `prices.toml`: dated prices per model, each with its source and the day it was read (D-098) |
 | To be decided | Spend cap counters and coalescing state (stretch, D-031) |
@@ -505,7 +505,7 @@ Prometheus metrics through `prometheus_client`, from one `Metrics` object and re
 
 **Serving.** The app's lifespan starts the metrics server after the Redis pools are warmed and stops it at shutdown. It listens on `LLMGATEWAY_METRICS_ADDR` (an IP address literal, default `127.0.0.1`) and `LLMGATEWAY_METRICS_PORT` (1 to 65535, default 9100); anything else stops startup with a configuration error that names the variable, never its value. It has no auth. It answers `GET` on any path with the metrics, `/metrics` being the documented one, and 405 to methods other than `GET` and `OPTIONS`. A port that cannot be bound writes one `metrics_unavailable reason=bind error=<class>` WARNING line on `llmgateway.metrics`, and the gateway serves without a metrics server. Port 8000 never serves metrics: `/metrics` there is 401 without a key and 404 with one. In Compose the api listens on `0.0.0.0:9100` inside the network, the port is not published, and the `prometheus` service scrapes `api:9100` every 5 s, with its UI on `127.0.0.1:9090` (D-131).
 
-**The metrics.** Exactly these ten, and no `_created` series or other collector:
+**The metrics.** Exactly these eleven (ten from PLAN.md, and the transitions counter the owner added, D-127 amended), and no `_created` series or other collector:
 
 | Metric | Type | Labels | Moves |
 | --- | --- | --- | --- |
@@ -514,6 +514,7 @@ Prometheus metrics through `prometheus_client`, from one `Metrics` object and re
 | `gateway_stream_first_byte_seconds` | histogram | `alias` | once per stream that reached its first event, when its first frame goes to the server, since the request started |
 | `gateway_provider_attempts_total` | counter | `instance`, `outcome` | once per adapter call whose outcome the provider decided, where the router reports usage (section 5) |
 | `gateway_breaker_state` | gauge | `instance` | 0 when the router is built, then set on every state change of a config instance's breaker (section 6) |
+| `gateway_breaker_transitions_total` | counter | `instance`, `from_state`, `to_state` | +1 on every state change of a config instance's breaker, in the same call that sets the gauge; a scrape that misses a one-probe half-open state still sees it here |
 | `gateway_fallbacks_total` | counter | `alias`, `from_instance`, `to_instance` | once per `fallback_taken` line |
 | `gateway_ratelimit_decisions_total` | counter | `result` | once per request the limiter handles |
 | `gateway_tokens_total` | counter | `instance`, `direction` | by a usage record's provider-reported counts, cache hits excepted |
@@ -529,7 +530,7 @@ Label values (D-127, D-128):
 - `instance`, `from_instance`, `to_instance`: config instance names.
 - `outcome`: `success`; `timeout` (`ProviderTimeout`, `attempt_timeout` and `stream_idle` included); `unavailable` (`ProviderUnavailable`, a malformed 2xx and `stream_truncated` included); `rate_limited`; `bad_request`; `auth`; `other` (any other `ProviderError`). A stream is counted once, when it ends. A breaker refusal makes no call and is not counted, nor is an abandoned attempt (a cancellation, a bug, a client that left or stalled), which still has its usage row.
 - `result`: `allowed`; `refused` (429); `unavailable` when Redis gave no decision, whether the request was let through (a store error, a bad reply, the limiter's breaker open) or shed with 503 `rate_limit_timeout`.
-- `direction`: `input` or `output`. Only the provider's counts, never `delivered_chars` or `estimated_output_tokens` (D-101); a stream cut short adds its last reported counts.
+- `from_state`, `to_state`: `closed`, `open` or `half_open`; only the four changes in section 6 occur. Only the provider's counts, never `delivered_chars` or `estimated_output_tokens` (D-101); a stream cut short adds its last reported counts.
 
 No label or HELP text holds a tenant, key id, request id, prompt, output, URL or error text, and no exemplar is attached (D-128). Only config instances' breakers are in the gauge, not `redis:ratelimit` or `redis:cache`.
 
