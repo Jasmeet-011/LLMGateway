@@ -18,6 +18,8 @@ Each number in bullet 2, traced to its row in [docs/RESULTS.md](docs/RESULTS.md)
 
 D-031, verbatim: "The project is done when everything the two resume bullets need is merged: Claude and Gemini adapters, normalized SSE streaming, hashed API keys in Postgres, the Redis Lua rate limiter, the tenant-scoped response cache, timeouts and retries with jittered backoff, the circuit breaker, pre-first-byte provider fallback, and a k6 load test with failure injection whose results are in `docs/RESULTS.md`. Also required: token and cost accounting, Docker Compose, CI, and the README."
 
+Since 2026-11-27 bullet 2 also names Prometheus metrics, so under D-031's rule they are part of done too (D-133); M19 built them.
+
 ## Milestones
 
 Worked in order. Status and evidence are in the owner's local progress log (`notes/PROGRESS.md`, not in the repo; CLAUDE.md); this file says what each milestone is and how it is proven. Every milestone also needs `.\scripts\check.ps1` to pass and a mutation check on each of its failure-path tests (CLAUDE.md).
