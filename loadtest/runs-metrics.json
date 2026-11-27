@@ -1,0 +1,11 @@
+[
+  {"id": "m1-metrics-direct-r1", "measurement": 1, "script": "steady.js", "target": "direct-mock", "alias": null, "overrides": [], "usage": false},
+  {"id": "m1-metrics-gateway-r1", "measurement": 1, "script": "steady.js", "target": "api", "alias": "steady", "overrides": [], "usage": false},
+  {"id": "m1-metrics-nokeycache-r1", "measurement": 1, "script": "steady.js", "target": "api", "alias": "steady", "overrides": ["loadtest/compose.nokeycache.yaml"], "usage": false},
+  {"id": "m1-metrics-direct-r2", "measurement": 1, "script": "steady.js", "target": "direct-mock", "alias": null, "overrides": [], "usage": false},
+  {"id": "m1-metrics-gateway-r2", "measurement": 1, "script": "steady.js", "target": "api", "alias": "steady", "overrides": [], "usage": false},
+  {"id": "m1-metrics-nokeycache-r2", "measurement": 1, "script": "steady.js", "target": "api", "alias": "steady", "overrides": ["loadtest/compose.nokeycache.yaml"], "usage": false},
+  {"id": "m1-metrics-direct-r3", "measurement": 1, "script": "steady.js", "target": "direct-mock", "alias": null, "overrides": [], "usage": false},
+  {"id": "m1-metrics-gateway-r3", "measurement": 1, "script": "steady.js", "target": "api", "alias": "steady", "overrides": [], "usage": false},
+  {"id": "m1-metrics-nokeycache-r3", "measurement": 1, "script": "steady.js", "target": "api", "alias": "steady", "overrides": ["loadtest/compose.nokeycache.yaml"], "usage": false}
+]
