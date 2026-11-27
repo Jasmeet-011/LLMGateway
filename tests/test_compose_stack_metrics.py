@@ -43,6 +43,7 @@ from compose_support import (
     prometheus_url,
     shared_key,
 )
+from prometheus_client.parser import text_string_to_metric_families
 
 pytestmark = pytest.mark.integration
 
@@ -107,7 +108,14 @@ def test_inside_the_api_container_the_metrics_port_answers_with_no_key() -> None
     status, _, body = result.stdout.partition("\n")
     assert status == "200"
     assert "gateway_requests_total" in body
-    assert 'gateway_requests_total{alias="mock",status="200",cache="bypass"}' in body
+    # prometheus-client writes label names sorted, so the labels are compared as a set.
+    series = {
+        frozenset(sample.labels.items())
+        for family in text_string_to_metric_families(body)
+        for sample in family.samples
+        if sample.name == "gateway_requests_total"
+    }
+    assert frozenset({("alias", "mock"), ("status", "200"), ("cache", "bypass")}) in series
 
 
 def test_the_metrics_port_is_not_published_on_the_host() -> None:

@@ -234,6 +234,27 @@ def rig(
     return Rig(app, gateway, held_metrics, tuple(used), held, recorder, store)
 
 
+# Reading a scraped body
+
+
+def scraped(text: str) -> dict[tuple[str, frozenset[tuple[str, str]]], float]:
+    """Every sample of an exposition as (sample name, labels) -> value, by prometheus-client's own
+    parser. prometheus-client writes label names sorted, not in declaration order, so a test that
+    wants an exact series compares the parsed labels and never a full text line."""
+    from prometheus_client.parser import text_string_to_metric_families
+
+    found: dict[tuple[str, frozenset[tuple[str, str]]], float] = {}
+    for family in text_string_to_metric_families(text):
+        for sample in family.samples:
+            found[(sample.name, frozenset(sample.labels.items()))] = float(sample.value)
+    return found
+
+
+def scraped_value(text: str, name: str, **labels: str) -> float | None:
+    """The value of the one series `name` with exactly these labels in a scraped body, or None."""
+    return scraped(text).get((name, frozenset(labels.items())))
+
+
 # Real sockets
 
 

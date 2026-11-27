@@ -121,15 +121,14 @@ async def test_a_broken_metric_is_reported_once_and_later_requests_add_no_line(
 async def test_a_failed_request_and_a_stream_are_answered_as_usual_with_metrics_broken(
     monkeypatch: pytest.MonkeyPatch, all_logs: Any
 ) -> None:
-    rig_ = rig(UsageAdapter([Text("a"), Text("b"), Done()], results=[Answer()]))
-    failing = rig(UsageAdapter(results=[Fail(unavailable())]))
+    # One rig, so one `Metrics`: the stream plays the script, the plain request the failing result.
+    rig_ = rig(UsageAdapter([Text("a"), Text("b"), Done()], results=[Fail(unavailable())]))
     monkeypatch.setattr(values.MutexValue, "inc", broken_inc)
     async with rig_.client() as client:
         streamed = await client.post("/v1/chat", json=stream_body())
-    assert streamed.status_code == 200
-    assert streamed.text.count("event: ") >= 2
-    assert "event: error" not in streamed.text
-    async with failing.client() as client:
+        assert streamed.status_code == 200
+        assert streamed.text.count("event: ") >= 2
+        assert "event: error" not in streamed.text
         failed = await client.post("/v1/chat", json=chat_body())
     # The provider's failure is still the client's 502, not a 500 from the metrics.
     assert failed.status_code == 502

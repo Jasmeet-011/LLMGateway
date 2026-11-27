@@ -32,6 +32,7 @@ from metrics_support import (
     rig,
     samples,
     scrape_client,
+    scraped_value,
     value,
 )
 from ratelimit_support import FakeLimiter
@@ -112,7 +113,12 @@ async def test_the_metrics_port_answers_a_scrape_with_no_key_while_the_app_is_up
             response = await client.get(url(port))
     assert response.status_code == 200
     assert "text/plain" in response.headers["content-type"]
-    assert 'gateway_requests_total{alias="fast",status="200",cache="bypass"} 1.0' in response.text
+    assert (
+        scraped_value(
+            response.text, "gateway_requests_total", alias="fast", status="200", cache="bypass"
+        )
+        == 1.0
+    )
     assert response.text.count("# TYPE ") == 11
     assert "_created" not in response.text
 
@@ -128,7 +134,10 @@ async def test_a_scrape_shows_the_state_at_the_time_and_not_the_state_at_startup
         await api.post("/v1/chat", json=chat_body())
         after = (await scraper.get(url(port))).text
     assert "gateway_requests_total{" not in before
-    assert 'gateway_requests_total{alias="fast",status="200",cache="bypass"} 2.0' in after
+    assert (
+        scraped_value(after, "gateway_requests_total", alias="fast", status="200", cache="bypass")
+        == 2.0
+    )
 
 
 @pytest.mark.asyncio

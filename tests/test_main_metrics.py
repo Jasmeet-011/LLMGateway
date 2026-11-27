@@ -29,7 +29,7 @@ from typing import Any
 
 import pytest
 from auth_support import AUTH_HEADERS, child_prelude
-from metrics_support import free_port, occupied_port
+from metrics_support import free_port, occupied_port, scraped_value
 
 import llmgateway.config as config_module
 from llmgateway.config import ConfigError
@@ -278,20 +278,21 @@ def test_main_wires_one_metrics_into_the_app_the_router_the_recorder_and_the_lim
     assert out["scrape_status"] == 200
     scrape: str = out["scrape"]
     # The app's counts.
-    assert 'gateway_requests_total{alias="mock",status="200",cache="bypass"} 3.0' in scrape
-    assert 'gateway_requests_total{alias="-",status="400",cache="bypass"} 1.0' in scrape
-    assert 'gateway_requests_total{alias="-",status="404",cache="bypass"} 1.0' in scrape
-    assert 'gateway_request_duration_seconds_count{alias="mock",stream="false"} 3.0' in scrape
+    requests = "gateway_requests_total"
+    assert scraped_value(scrape, requests, alias="mock", status="200", cache="bypass") == 3.0
+    assert scraped_value(scrape, requests, alias="-", status="400", cache="bypass") == 1.0
+    assert scraped_value(scrape, requests, alias="-", status="404", cache="bypass") == 1.0
+    duration = "gateway_request_duration_seconds_count"
+    assert scraped_value(scrape, duration, alias="mock", stream="false") == 3.0
     # The router's: attempts, and the breaker gauge at 0 for the one config instance.
-    assert 'gateway_provider_attempts_total{instance="mock",outcome="success"} 3.0' in scrape
-    assert 'gateway_breaker_state{instance="mock"} 0.0' in scrape
+    attempts = "gateway_provider_attempts_total"
+    assert scraped_value(scrape, attempts, instance="mock", outcome="success") == 3.0
+    assert scraped_value(scrape, "gateway_breaker_state", instance="mock") == 0.0
     assert "redis" not in scrape
     # The recorder's: the mock's word counts, a cost of 0, and a queue-depth line.
-    match = re.search(
-        r'gateway_tokens_total\{instance="mock",direction="input"\} ([0-9.]+)', scrape
-    )
-    assert match is not None
-    assert float(match.group(1)) > 0
+    tokens = scraped_value(scrape, "gateway_tokens_total", instance="mock", direction="input")
+    assert tokens is not None
+    assert tokens > 0
     assert re.search(r"^gateway_usage_queue_depth [0-9.]+$", scrape, flags=re.MULTILINE)
     # The limiter's: Redis refuses at once, so every request that reached it was let through.
     decisions = re.findall(r'gateway_ratelimit_decisions_total\{result="(\w+)"\} ([0-9.]+)', scrape)
