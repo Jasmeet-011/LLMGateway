@@ -11,7 +11,7 @@ Key design choices:
   one probe. Each moves where the matching log line or usage record is made, so a metric
   cannot disagree with the log (D-127). They live in this object's own
   `CollectorRegistry`, with no process or platform collector, and `_created` series are
-  turned off on import, so a scrape shows these ten families and nothing else.
+  turned off on import, so a scrape shows these eleven families and nothing else.
 - Every label value comes from a bounded set: config instance names, configured aliases
   (or `-` for a request that never named one the router accepted), HTTP statuses and
   fixed enums. No tenant, key id, request id, prompt, output or error text is ever a
@@ -109,7 +109,7 @@ def outcome_of(error: ProviderError) -> str:
 
 
 class Metrics:
-    """The gateway's ten metrics, in a registry of their own; updates never raise."""
+    """The gateway's eleven metrics, in a registry of their own; updates never raise."""
 
     def __init__(self) -> None:
         self.registry = CollectorRegistry()

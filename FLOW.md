@@ -304,7 +304,7 @@ src/llmgateway/
 ├── cache.py             cache_key, cacheable, storable, CachedAnswer, RedisResponseCache (D-110 to D-114)
 ├── coalescing           stretch (D-031)
 ├── spend                stretch (D-031): spend caps
-└── metrics.py           Metrics: the ten Prometheus metrics, one registry per process, the metrics server (D-126 to D-130)
+└── metrics.py           Metrics: the eleven Prometheus metrics, one registry per process, the metrics server (D-126 to D-130)
 ```
 
 ## 9. What lives where (data)
