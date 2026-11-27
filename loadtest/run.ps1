@@ -6,8 +6,9 @@ Runs one pre-registered load-test run and saves its raw output (M18, D-119, D-12
     .\loadtest\run.ps1 -Run m4-on-r1 -Smoke      # 2 virtual users for 5 s; not a result
     .\loadtest\run.ps1 -Run m1-metrics-gateway-r1  # M19's measurement 1 rerun (D-132)
 
-A run id is looked up in loadtest/runs.json (M18, D-121) and loadtest/runs-metrics.json
-(M19, D-132); an id must be in exactly one of them.
+A run id is looked up in loadtest/runs.json (M18, D-121), loadtest/runs-metrics.json (M19,
+D-132) and loadtest/runs-control.json (M19's control runs, D-132 amended); an id must be in
+exactly one of them.
 
 The stack must already be up with the load-test override:
     docker compose -f compose.yaml -f loadtest/compose.loadtest.yaml up --build -d --wait
@@ -82,12 +83,13 @@ $repo = Split-Path -Parent $PSScriptRoot
 Push-Location $repo
 $powerHeld = $false
 try {
-    # Both catalogs: M18's and M19's measurement 1 rerun (D-132).
+    # Three catalogs: M18's, M19's measurement 1 rerun, and its control runs (D-132).
     $catalog = @(Get-Content -Raw -Path 'loadtest/runs.json' | ConvertFrom-Json) +
-        @(Get-Content -Raw -Path 'loadtest/runs-metrics.json' | ConvertFrom-Json)
+        @(Get-Content -Raw -Path 'loadtest/runs-metrics.json' | ConvertFrom-Json) +
+        @(Get-Content -Raw -Path 'loadtest/runs-control.json' | ConvertFrom-Json)
     $found = @($catalog | Where-Object { $_.id -eq $Run })
     if ($found.Count -eq 0) {
-        throw "unknown run id '$Run': see loadtest/runs.json and loadtest/runs-metrics.json"
+        throw "unknown run id '$Run': see loadtest/runs.json, runs-metrics.json and runs-control.json"
     }
     if ($found.Count -gt 1) {
         throw "run id '$Run' is in more than one catalog entry"

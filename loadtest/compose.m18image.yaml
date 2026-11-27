@@ -1,0 +1,10 @@
+# Control A of D-132's amendment (2026-11-27): the gateway with no metrics code. The image
+# is built from f0aa2ec, the last commit before M19, and tagged llmgateway:m18; api and
+# direct-mock both use it, as M18's runs used one image for both. Added after
+# compose.loadtest.yaml.
+
+services:
+  api:
+    image: llmgateway:m18
+  direct-mock:
+    image: llmgateway:m18

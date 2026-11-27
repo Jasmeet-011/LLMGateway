@@ -142,7 +142,7 @@ One line per entry, linking to its file, with what superseded it. Lines added be
 - [D-130](docs/decisions/D-130.md) Metrics are per process; multiprocess mode is not built; +
 
 - [D-131](docs/decisions/D-131.md) Prometheus in Compose: scrapes the api on the Compose network every 5 s; its UI on 127.0.0.1:9090 only; the metrics port is not published
-- [D-132](docs/decisions/D-132.md) Measurement 1 again with metrics on: nine pre-registered runs in their own catalog, the same protocol, and a fixed rule for the resume figure (amended before code: smoke runs listed per catalog; M18's outputs first, a missing metrics run stops the report)
+- [D-132](docs/decisions/D-132.md) Measurement 1 again with metrics on: nine pre-registered runs in their own catalog, the same protocol, and a fixed rule for the resume figure (amended before code: smoke runs listed per catalog; M18's outputs first, a missing metrics run stops the report; amended after the runs: control variants A and B, pre-registered)
 
 ## Entry format
 

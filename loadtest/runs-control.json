@@ -1,0 +1,14 @@
+[
+  {"id": "m1-control-direct-r1", "measurement": 1, "script": "steady.js", "target": "direct-mock", "alias": null, "overrides": ["loadtest/compose.m18image.yaml"], "usage": false},
+  {"id": "m1-control-gateway-r1", "measurement": 1, "script": "steady.js", "target": "api", "alias": "steady", "overrides": ["loadtest/compose.m18image.yaml"], "usage": false},
+  {"id": "m1-noscrape-direct-r1", "measurement": 1, "script": "steady.js", "target": "direct-mock", "alias": null, "overrides": [], "usage": false},
+  {"id": "m1-noscrape-gateway-r1", "measurement": 1, "script": "steady.js", "target": "api", "alias": "steady", "overrides": [], "usage": false},
+  {"id": "m1-control-direct-r2", "measurement": 1, "script": "steady.js", "target": "direct-mock", "alias": null, "overrides": ["loadtest/compose.m18image.yaml"], "usage": false},
+  {"id": "m1-control-gateway-r2", "measurement": 1, "script": "steady.js", "target": "api", "alias": "steady", "overrides": ["loadtest/compose.m18image.yaml"], "usage": false},
+  {"id": "m1-noscrape-direct-r2", "measurement": 1, "script": "steady.js", "target": "direct-mock", "alias": null, "overrides": [], "usage": false},
+  {"id": "m1-noscrape-gateway-r2", "measurement": 1, "script": "steady.js", "target": "api", "alias": "steady", "overrides": [], "usage": false},
+  {"id": "m1-control-direct-r3", "measurement": 1, "script": "steady.js", "target": "direct-mock", "alias": null, "overrides": ["loadtest/compose.m18image.yaml"], "usage": false},
+  {"id": "m1-control-gateway-r3", "measurement": 1, "script": "steady.js", "target": "api", "alias": "steady", "overrides": ["loadtest/compose.m18image.yaml"], "usage": false},
+  {"id": "m1-noscrape-direct-r3", "measurement": 1, "script": "steady.js", "target": "direct-mock", "alias": null, "overrides": [], "usage": false},
+  {"id": "m1-noscrape-gateway-r3", "measurement": 1, "script": "steady.js", "target": "api", "alias": "steady", "overrides": [], "usage": false}
+]

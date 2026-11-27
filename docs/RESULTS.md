@@ -247,3 +247,27 @@ The runs are in their own catalog, [`loadtest/runs-metrics.json`](../loadtest/ru
 | For comparison, M18 (no metrics, 2026-11-13), key cache 10 s | 1.07 [0.93 to 1.10] | 2.02 [1.81 to 2.11] | 2.71 [2.27 to 2.74] | 1.81, 2.11, 2.02 |
 
 **Under the rule above, the figure does not move:** 4.28 ms does not round to 2.0 ms, so the README's 2.0 ms stays labeled as M18's, measured without metrics, and the resume bullets are not changed. The p50 overhead was lower than M18's and the p95 and p99 higher, but these runs alone cannot say why: nothing measured on the same day separates the metrics (the instrumentation, or the 5 s scrape) from the machine's state. A control is pre-registered below.
+### Control runs A and B: pre-registered (2026-11-27)
+
+The owner approved two more variants to separate the causes, under D-132's amendment of 2026-11-27. This subsection was written, committed and pushed before the first of their runs. The nine runs above are **C** and are kept as they are.
+
+- **A, no metrics code:** the gateway image built from `f0aa2ec`, the last commit before M19, tagged `llmgateway:m18`, image ID `sha256:682026009433258d34ca87f2a553496734e3486005966f794102fc14b379a9fc`. It has neither `prometheus_client` nor `llmgateway.metrics`. M18's own image (`sha256:2279219a...`) is no longer on the machine, so A is a rebuild of the same source, not the same bytes. `api` and `direct-mock` both use it in A's runs, through [`loadtest/compose.m18image.yaml`](../loadtest/compose.m18image.yaml).
+- **B, metrics on, no scrape:** the M19 image, with the `prometheus` service stopped.
+- **For A and B, Prometheus is stopped:** `docker compose -f compose.yaml -f loadtest/compose.loadtest.yaml stop prometheus` before the batch; the driver checks before each run that it is not running and stops if it is.
+- Otherwise D-121's measurement 1 conditions, key cache 10 s only, three repetitions, each gateway run paired with the direct-mock run made just before it.
+
+The runs are in [`loadtest/runs-control.json`](../loadtest/runs-control.json). Each is exactly `.\loadtest\run.ps1 -Run <id>`, in this order for r1, then r2, then r3:
+
+| Run id | Variant | Target | Extra Compose file |
+| --- | --- | --- | --- |
+| `m1-control-direct-r<r>` | A | direct mock | `compose.m18image.yaml` |
+| `m1-control-gateway-r<r>` | A | gateway, `steady` | `compose.m18image.yaml` |
+| `m1-noscrape-direct-r<r>` | B | direct mock | - |
+| `m1-noscrape-gateway-r<r>` | B | gateway, `steady` | - |
+
+`uv run python loadtest/report.py` writes [results/tables-control.md](results/tables-control.md) and [results/summary-control.json](results/summary-control.json) from them, with one overhead row per variant, computed as above (D-120).
+
+**Reading, fixed before the runs** (the owner's): a variant's figure is its median p95 overhead of three. A figure "is about 2 ms" when it rounds to 2.0 at one decimal; **A is high** at 2.05 ms or more.
+- If A is below 2.05 ms and C stays 4.28 ms, the metrics cost the difference, and B tells which part: B nearer A means the scrape, B nearer C means the instrumentation.
+- If A is high, today's machine state is the likely cause; if A is also near C, M18's figure stands, with a note.
+- Either way, A, B and C are reported side by side and the work stops. No run is repeated to get a better day, and nothing, the scrape interval included, is tuned to change a result. Smoke runs of the four kinds come first and give no figure.
