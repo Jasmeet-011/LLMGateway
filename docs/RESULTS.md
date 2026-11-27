@@ -271,3 +271,17 @@ The runs are in [`loadtest/runs-control.json`](../loadtest/runs-control.json). E
 - If A is below 2.05 ms and C stays 4.28 ms, the metrics cost the difference, and B tells which part: B nearer A means the scrape, B nearer C means the instrumentation.
 - If A is high, today's machine state is the likely cause; if A is also near C, M18's figure stands, with a note.
 - Either way, A, B and C are reported side by side and the work stops. No run is repeated to get a better day, and nothing, the scrape interval included, is tuned to change a result. Smoke runs of the four kinds come first and give no figure.
+### Control runs A and B: results (2026-11-27, 18:06 to 18:23 UTC, commit b3d97a1)
+
+The twelve runs ran once each, in catalog order, after the four smoke runs, from b3d97a1 with a clean tree. Prometheus was stopped before each run, as the driver checked. k6 exited 0 in every run, no request failed or was dropped, no request was refused before auth, and every run's `power_events` is `[]`. The tables are [results/tables-control.md](results/tables-control.md).
+
+The image each container ran, read with `docker inspect` after every run, was `sha256:68202600...` (`llmgateway:m18`) for both `api` and `direct-mock` in all six A runs, and `sha256:33fd0c45...` (`llmgateway:local`, built from b3d97a1) in all six B runs. **Correction to the run metadata:** `run.json`'s `api_image_id` always records `llmgateway:local`'s ID, so for the A runs it names the B image, not the one that ran; the driver's record above is the right one. C's runs used `sha256:d5902188...`, built from 2b696b6; between 2b696b6 and b3d97a1 nothing in `src/`, `config/`, the `Dockerfile` or the lock changed.
+
+| Gateway overhead, key cache 10 s (ms) | p50 | p95 | p99 | p95 per repetition |
+| --- | --- | --- | --- | --- |
+| **A**, no metrics code, no Prometheus (2026-11-27) | 0.81 [0.78 to 0.86] | **4.64** [2.41 to 4.87] | 5.93 [5.40 to 6.13] | 2.41, 4.87, 4.64 |
+| **B**, metrics on, Prometheus stopped (2026-11-27) | 0.88 [0.76 to 0.92] | **3.06** [2.61 to 5.10] | 6.16 [6.15 to 6.34] | 5.10, 2.61, 3.06 |
+| **C**, metrics on, scrape every 5 s (2026-11-27, above) | 0.87 [0.80 to 0.95] | **4.28** [2.87 to 5.66] | 6.59 [6.08 to 6.66] | 4.28, 2.87, 5.66 |
+| M18, no metrics (2026-11-13) | 1.07 [0.93 to 1.10] | 2.02 [1.81 to 2.11] | 2.71 [2.27 to 2.74] | 1.81, 2.11, 2.02 |
+
+**Reading, by the rule fixed before the runs:** A's figure is 4.64 ms, which is 2.05 ms or more, so **A is high**, and A is near C (4.64 against 4.28). The gateway without any metrics code measured as high today as the gateway with metrics and a scrape, so today's machine state is the likely cause of the higher p95, not the metrics; M18's 2.0 ms figure stands, with a note. Because A itself is high, B (3.06 ms) cannot tell the instrumentation's cost from the scrape's. The work stops here, and no run is repeated. The three variants' p95 ranges overlap (A 2.41 to 4.87, B 2.61 to 5.10, C 2.87 to 5.66), and three repetitions cannot separate differences of that size; the p50 overheads of all three (0.81 to 0.88 ms) are below M18's 1.07 ms.

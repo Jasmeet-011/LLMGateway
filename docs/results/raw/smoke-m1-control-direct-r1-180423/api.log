@@ -1,0 +1,12 @@
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+2026-11-27T18:04:27.056+00:00 INFO llmgateway.ratelimit ratelimit_warm opened=50 of=50
+2026-11-27T18:04:27.192+00:00 INFO llmgateway.cache cache_warm opened=50 of=50
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:48134 - "GET /healthz HTTP/1.1" 200 OK
+2026-11-27T18:04:30.265+00:00 INFO llmgateway.request request_id=gw_324d2f403dd6444cb9a59fc954e696b2 tenant=- key_id=- provider=- model=- status=200 latency_ms=4.0 provider_model=-
+INFO:     127.0.0.1:47620 - "GET /healthz HTTP/1.1" 200 OK
+2026-11-27T18:04:35.765+00:00 INFO llmgateway.request request_id=gw_0353014ecbf64e9186e8871e357b3f8c tenant=- key_id=- provider=- model=- status=200 latency_ms=0.7 provider_model=-
+INFO:     127.0.0.1:47622 - "GET /healthz HTTP/1.1" 200 OK
+2026-11-27T18:04:41.211+00:00 INFO llmgateway.request request_id=gw_be33ce5350a5472ebf18b0f9656ea0be tenant=- key_id=- provider=- model=- status=200 latency_ms=0.8 provider_model=-

@@ -1,0 +1,380 @@
+{
+ "overhead_control": {
+  "p50": {
+   "differences": [
+    0.7815410000000007,
+    0.8648900000000026,
+    0.8061319999999981
+   ],
+   "spread": [
+    0.8061319999999981,
+    0.7815410000000007,
+    0.8648900000000026
+   ]
+  },
+  "p95": {
+   "differences": [
+    2.4056849999999983,
+    4.865404999999999,
+    4.636699
+   ],
+   "spread": [
+    4.636699,
+    2.4056849999999983,
+    4.865404999999999
+   ]
+  },
+  "p99": {
+   "differences": [
+    5.398841999999998,
+    5.934957999999998,
+    6.1313710000000015
+   ],
+   "spread": [
+    5.934957999999998,
+    5.398841999999998,
+    6.1313710000000015
+   ]
+  }
+ },
+ "overhead_noscrape": {
+  "p50": {
+   "differences": [
+    0.9168140000000022,
+    0.7574059999999996,
+    0.8776399999999995
+   ],
+   "spread": [
+    0.8776399999999995,
+    0.7574059999999996,
+    0.9168140000000022
+   ]
+  },
+  "p95": {
+   "differences": [
+    5.098543000000003,
+    2.6086860000000023,
+    3.0628400000000013
+   ],
+   "spread": [
+    3.0628400000000013,
+    2.6086860000000023,
+    5.098543000000003
+   ]
+  },
+  "p99": {
+   "differences": [
+    6.146659000000003,
+    6.162130999999999,
+    6.3410329999999995
+   ],
+   "spread": [
+    6.162130999999999,
+    6.146659000000003,
+    6.3410329999999995
+   ]
+  }
+ },
+ "runs": {
+  "m1-control-direct-r1": {
+   "dropped_iterations": 0,
+   "git_commit": "b3d97a1a8532d0bb22ef05e3e4e57a7c1efb62dd",
+   "id": "m1-control-direct-r1",
+   "k6_messages": [],
+   "latency": {
+    "count": 3001,
+    "failed": 0,
+    "p50": 21.773469,
+    "p95": 24.117449,
+    "p99": 25.252963
+   },
+   "measurement": 1,
+   "power_events": [],
+   "produced": [
+    "m1-control-direct-r1"
+   ],
+   "started_utc": "2026-11-27T18:06:07.627Z",
+   "success": {
+    "succeeded": 3001,
+    "total": 3001
+   },
+   "used": "m1-control-direct-r1"
+  },
+  "m1-control-direct-r2": {
+   "dropped_iterations": 0,
+   "git_commit": "b3d97a1a8532d0bb22ef05e3e4e57a7c1efb62dd",
+   "id": "m1-control-direct-r2",
+   "k6_messages": [],
+   "latency": {
+    "count": 3001,
+    "failed": 0,
+    "p50": 21.812886,
+    "p95": 24.016641,
+    "p99": 25.219183
+   },
+   "measurement": 1,
+   "power_events": [],
+   "produced": [
+    "m1-control-direct-r2"
+   ],
+   "started_utc": "2026-11-27T18:11:49.918Z",
+   "success": {
+    "succeeded": 3001,
+    "total": 3001
+   },
+   "used": "m1-control-direct-r2"
+  },
+  "m1-control-direct-r3": {
+   "dropped_iterations": 0,
+   "git_commit": "b3d97a1a8532d0bb22ef05e3e4e57a7c1efb62dd",
+   "id": "m1-control-direct-r3",
+   "k6_messages": [],
+   "latency": {
+    "count": 3000,
+    "failed": 0,
+    "p50": 21.746248,
+    "p95": 23.845429,
+    "p99": 24.812051
+   },
+   "measurement": 1,
+   "power_events": [],
+   "produced": [
+    "m1-control-direct-r3"
+   ],
+   "started_utc": "2026-11-27T18:17:32.059Z",
+   "success": {
+    "succeeded": 3000,
+    "total": 3000
+   },
+   "used": "m1-control-direct-r3"
+  },
+  "m1-control-gateway-r1": {
+   "before_auth": {},
+   "dropped_iterations": 0,
+   "git_commit": "b3d97a1a8532d0bb22ef05e3e4e57a7c1efb62dd",
+   "id": "m1-control-gateway-r1",
+   "k6_messages": [],
+   "latency": {
+    "count": 3001,
+    "failed": 0,
+    "p50": 22.55501,
+    "p95": 26.523134,
+    "p99": 30.651805
+   },
+   "measurement": 1,
+   "power_events": [],
+   "produced": [
+    "m1-control-gateway-r1"
+   ],
+   "started_utc": "2026-11-27T18:07:32.485Z",
+   "success": {
+    "succeeded": 3001,
+    "total": 3001
+   },
+   "used": "m1-control-gateway-r1"
+  },
+  "m1-control-gateway-r2": {
+   "before_auth": {},
+   "dropped_iterations": 0,
+   "git_commit": "b3d97a1a8532d0bb22ef05e3e4e57a7c1efb62dd",
+   "id": "m1-control-gateway-r2",
+   "k6_messages": [],
+   "latency": {
+    "count": 3001,
+    "failed": 0,
+    "p50": 22.677776,
+    "p95": 28.882046,
+    "p99": 31.154141
+   },
+   "measurement": 1,
+   "power_events": [],
+   "produced": [
+    "m1-control-gateway-r2"
+   ],
+   "started_utc": "2026-11-27T18:13:14.677Z",
+   "success": {
+    "succeeded": 3001,
+    "total": 3001
+   },
+   "used": "m1-control-gateway-r2"
+  },
+  "m1-control-gateway-r3": {
+   "before_auth": {},
+   "dropped_iterations": 0,
+   "git_commit": "b3d97a1a8532d0bb22ef05e3e4e57a7c1efb62dd",
+   "id": "m1-control-gateway-r3",
+   "k6_messages": [],
+   "latency": {
+    "count": 3001,
+    "failed": 0,
+    "p50": 22.55238,
+    "p95": 28.482128,
+    "p99": 30.943422
+   },
+   "measurement": 1,
+   "power_events": [],
+   "produced": [
+    "m1-control-gateway-r3"
+   ],
+   "started_utc": "2026-11-27T18:18:56.947Z",
+   "success": {
+    "succeeded": 3001,
+    "total": 3001
+   },
+   "used": "m1-control-gateway-r3"
+  },
+  "m1-noscrape-direct-r1": {
+   "dropped_iterations": 0,
+   "git_commit": "b3d97a1a8532d0bb22ef05e3e4e57a7c1efb62dd",
+   "id": "m1-noscrape-direct-r1",
+   "k6_messages": [],
+   "latency": {
+    "count": 3001,
+    "failed": 0,
+    "p50": 21.745451,
+    "p95": 24.188435,
+    "p99": 25.295211
+   },
+   "measurement": 1,
+   "power_events": [],
+   "produced": [
+    "m1-noscrape-direct-r1"
+   ],
+   "started_utc": "2026-11-27T18:08:58.496Z",
+   "success": {
+    "succeeded": 3001,
+    "total": 3001
+   },
+   "used": "m1-noscrape-direct-r1"
+  },
+  "m1-noscrape-direct-r2": {
+   "dropped_iterations": 0,
+   "git_commit": "b3d97a1a8532d0bb22ef05e3e4e57a7c1efb62dd",
+   "id": "m1-noscrape-direct-r2",
+   "k6_messages": [],
+   "latency": {
+    "count": 3001,
+    "failed": 0,
+    "p50": 21.841171,
+    "p95": 24.187174,
+    "p99": 25.254528
+   },
+   "measurement": 1,
+   "power_events": [],
+   "produced": [
+    "m1-noscrape-direct-r2"
+   ],
+   "started_utc": "2026-11-27T18:14:40.890Z",
+   "success": {
+    "succeeded": 3001,
+    "total": 3001
+   },
+   "used": "m1-noscrape-direct-r2"
+  },
+  "m1-noscrape-direct-r3": {
+   "dropped_iterations": 0,
+   "git_commit": "b3d97a1a8532d0bb22ef05e3e4e57a7c1efb62dd",
+   "id": "m1-noscrape-direct-r3",
+   "k6_messages": [],
+   "latency": {
+    "count": 3001,
+    "failed": 0,
+    "p50": 21.83856,
+    "p95": 23.939024,
+    "p99": 24.969079
+   },
+   "measurement": 1,
+   "power_events": [],
+   "produced": [
+    "m1-noscrape-direct-r3"
+   ],
+   "started_utc": "2026-11-27T18:20:23.088Z",
+   "success": {
+    "succeeded": 3001,
+    "total": 3001
+   },
+   "used": "m1-noscrape-direct-r3"
+  },
+  "m1-noscrape-gateway-r1": {
+   "before_auth": {},
+   "dropped_iterations": 0,
+   "git_commit": "b3d97a1a8532d0bb22ef05e3e4e57a7c1efb62dd",
+   "id": "m1-noscrape-gateway-r1",
+   "k6_messages": [],
+   "latency": {
+    "count": 3001,
+    "failed": 0,
+    "p50": 22.662265,
+    "p95": 29.286978,
+    "p99": 31.44187
+   },
+   "measurement": 1,
+   "power_events": [],
+   "produced": [
+    "m1-noscrape-gateway-r1"
+   ],
+   "started_utc": "2026-11-27T18:10:23.080Z",
+   "success": {
+    "succeeded": 3001,
+    "total": 3001
+   },
+   "used": "m1-noscrape-gateway-r1"
+  },
+  "m1-noscrape-gateway-r2": {
+   "before_auth": {},
+   "dropped_iterations": 0,
+   "git_commit": "b3d97a1a8532d0bb22ef05e3e4e57a7c1efb62dd",
+   "id": "m1-noscrape-gateway-r2",
+   "k6_messages": [],
+   "latency": {
+    "count": 3000,
+    "failed": 0,
+    "p50": 22.598577,
+    "p95": 26.79586,
+    "p99": 31.416659
+   },
+   "measurement": 1,
+   "power_events": [],
+   "produced": [
+    "m1-noscrape-gateway-r2"
+   ],
+   "started_utc": "2026-11-27T18:16:05.486Z",
+   "success": {
+    "succeeded": 3000,
+    "total": 3000
+   },
+   "used": "m1-noscrape-gateway-r2"
+  },
+  "m1-noscrape-gateway-r3": {
+   "before_auth": {},
+   "dropped_iterations": 0,
+   "git_commit": "b3d97a1a8532d0bb22ef05e3e4e57a7c1efb62dd",
+   "id": "m1-noscrape-gateway-r3",
+   "k6_messages": [],
+   "latency": {
+    "count": 3001,
+    "failed": 0,
+    "p50": 22.7162,
+    "p95": 27.001864,
+    "p99": 31.310112
+   },
+   "measurement": 1,
+   "power_events": [],
+   "produced": [
+    "m1-noscrape-gateway-r3"
+   ],
+   "started_utc": "2026-11-27T18:21:47.819Z",
+   "success": {
+    "succeeded": 3001,
+    "total": 3001
+   },
+   "used": "m1-noscrape-gateway-r3"
+  }
+ },
+ "smoke_runs": [
+  "smoke-m1-control-direct-r1-180423",
+  "smoke-m1-control-gateway-r1-180443",
+  "smoke-m1-noscrape-direct-r1-180506",
+  "smoke-m1-noscrape-gateway-r1-180526"
+ ]
+}
