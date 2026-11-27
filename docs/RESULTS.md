@@ -235,3 +235,15 @@ The runs are in their own catalog, [`loadtest/runs-metrics.json`](../loadtest/ru
 **The rule for the resume figure, fixed before the runs:** the figure is the new median p95 overhead of "gateway, key cache 10 s". If it rounds to 2.0 ms at one decimal (at least 1.95 ms and below 2.05 ms), README.md's figures and the figures table above move to these runs, with M18's figures kept beside them. If it does not, the work stops, both numbers go to the owner, and the resume bullets are not edited. Either way, every run's numbers are reported here.
 
 **Reruns and smoke runs:** as above (D-121). Smoke runs of the three kinds (`-Smoke`, 2 virtual users for 5 s) come first and are listed under this section's results; no figure comes from them.
+
+### Results (2026-11-27, 03:11 to 03:24 UTC, commit 2b696b6)
+
+<a id="m1-metrics-results"></a>The nine runs ran once each, in catalog order, from 2b696b6 with a clean tree, after the three smoke runs. k6 exited 0 in every run, no request failed or was dropped, and every run's `power_events` is `[]`. The tables are [results/tables-metrics.md](results/tables-metrics.md); M18's tables were regenerated unchanged.
+
+| Overhead over the direct mock (ms) | p50 | p95 | p99 | p95 per repetition |
+| --- | --- | --- | --- | --- |
+| Gateway, key cache 10 s, metrics on | 0.87 [0.80 to 0.95] | **4.28** [2.87 to 5.66] | 6.59 [6.08 to 6.66] | 4.28, 2.87, 5.66 |
+| Gateway, key cache 0, metrics on | 1.61 [1.58 to 1.65] | 5.84 [4.72 to 6.10] | 8.86 [8.51 to 8.90] | 4.72, 6.10, 5.84 |
+| For comparison, M18 (no metrics, 2026-11-13), key cache 10 s | 1.07 [0.93 to 1.10] | 2.02 [1.81 to 2.11] | 2.71 [2.27 to 2.74] | 1.81, 2.11, 2.02 |
+
+**Under the rule above, the figure does not move:** 4.28 ms does not round to 2.0 ms, so the README's 2.0 ms stays labeled as M18's, measured without metrics, and the resume bullets are not changed. The p50 overhead was lower than M18's and the p95 and p99 higher, but these runs alone cannot say why: nothing measured on the same day separates the metrics (the instrumentation, or the 5 s scrape) from the machine's state. A control is pre-registered below.
