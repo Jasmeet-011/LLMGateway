@@ -198,3 +198,40 @@ Each is `.\loadtest\run.ps1 -Run <id> -Smoke`: 2 virtual users for 5 s, which re
 | 12 | `smoke-m1-gateway-r1-202010` | Passed; a second m1 smoke after the runner began saving k6's stderr in `k6.txt` | [raw](results/raw/smoke-m1-gateway-r1-202010/) |
 
 Smoke runs 3 to 11 saved `k6.txt` without k6's stderr; from 12 on it is included (D-122, amended).
+
+## Measurement 1 with metrics on (M19)
+
+Resume bullet 2's 2.0 ms at p95 was measured before the gateway had metrics. M19 adds Prometheus metrics, updated on every request and scraped every 5 s, so measurement 1 runs again with them on (D-132). This section was written, committed and pushed before the first of its runs. Results are added under its own Results heading after the runs; nothing above that heading is changed by them except to record a defect.
+
+### Conditions
+
+Everything in [Conditions](#conditions) above holds, with these differences only:
+
+- **The gateway image** is built from the M19 commit that carries this section, so every request updates the metrics (FLOW.md section 14) and the metrics server listens on port 9100 inside the api container (D-126).
+- **Prometheus scrapes the gateway** during every run: the `prometheus` service of `compose.yaml`, `prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06`, scrapes `api:9100` every 5 s with the committed [`prometheus/prometheus.yml`](../prometheus/prometheus.yml) (D-131). It is a container in the same Docker VM, so its CPU use is inside both the direct and the gateway runs. The direct mock serves no metrics.
+- **The machine:** the same laptop, on a different day (2026-11-26), with Docker Desktop restarted that day. Other applications were not closed beyond what the runs need, and the machine is not used during the runs.
+
+### Runs and their exact commands (D-132)
+
+Setup, once, from the repository root in PowerShell (the same as above; `up` now also starts `prometheus`):
+
+```powershell
+docker compose -f compose.yaml -f loadtest/compose.loadtest.yaml up --build -d --wait
+docker pull grafana/k6:2.3.0@sha256:2dd4756ec6e14e62778916e1eb850108e4b499304c02df56760fa0bdb0fba0b8
+```
+
+The runs are in their own catalog, [`loadtest/runs-metrics.json`](../loadtest/runs-metrics.json); `loadtest/runs.json` and M18's tables are unchanged. Each run, in this order, one at a time, is exactly `.\loadtest\run.ps1 -Run <id>`, which finds the id in either catalog and does everything described above for measurement 1, the standby guard included. A driver makes the nine runs one after another, holds its own power request for the whole batch as well as each run's, and stops at the first run that fails.
+
+| # | Run id | Script | Target, alias | Extra Compose file | Load |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `m1-metrics-direct-r1` | `steady.js` | direct mock | - | warm-up 10 req/s for 10 s, then 50 req/s for 60 s |
+| 2 | `m1-metrics-gateway-r1` | `steady.js` | gateway, `steady` | - | same |
+| 3 | `m1-metrics-nokeycache-r1` | `steady.js` | gateway, `steady` | `compose.nokeycache.yaml` | same |
+| 4 to 6 | `m1-metrics-direct-r2`, `m1-metrics-gateway-r2`, `m1-metrics-nokeycache-r2` | as above | | | |
+| 7 to 9 | `m1-metrics-direct-r3`, `m1-metrics-gateway-r3`, `m1-metrics-nokeycache-r3` | as above | | | |
+
+**Analysis:** `uv run python loadtest/report.py` also writes [results/tables-metrics.md](results/tables-metrics.md) and [results/summary-metrics.json](results/summary-metrics.json) from these nine runs: the latency table and the overhead table, computed exactly as for measurement 1 above (D-120), median [minimum to maximum] of the three repetitions.
+
+**The rule for the resume figure, fixed before the runs:** the figure is the new median p95 overhead of "gateway, key cache 10 s". If it rounds to 2.0 ms at one decimal (at least 1.95 ms and below 2.05 ms), README.md's figures and the figures table above move to these runs, with M18's figures kept beside them. If it does not, the work stops, both numbers go to the owner, and the resume bullets are not edited. Either way, every run's numbers are reported here.
+
+**Reruns and smoke runs:** as above (D-121). Smoke runs of the three kinds (`-Smoke`, 2 virtual users for 5 s) come first and are listed under this section's results; no figure comes from them.
