@@ -297,3 +297,81 @@ def test_without_smoke_folders_both_say_none_or_list_nothing(tmp_path: Path) -> 
     assert smoke_items((results / "tables.md").read_text(encoding="utf-8")) == []
     assert smoke_items((results / "tables-metrics.md").read_text(encoding="utf-8")) == []
     assert re.search(r"smoke", (results / "tables.md").read_text(encoding="utf-8"), re.IGNORECASE)
+
+
+# Found by mutation checks (M19, Mode 2): the amended D-132's "a metrics run with no output stops
+# the report, and M18's outputs are still written first", every id's smoke run, the written files.
+
+
+def test_a_metrics_run_with_no_output_stops_the_report_naming_it(tmp_path: Path) -> None:
+    import shutil
+
+    repo = build_repo(tmp_path)
+    shutil.rmtree(repo / "docs" / "results" / "raw" / "m1-metrics-gateway-r2")
+    with pytest.raises(Exception, match="m1-metrics-gateway-r2"):
+        report.main(repo)
+
+
+def test_m18s_outputs_are_written_before_a_missing_metrics_run_stops_the_report(
+    tmp_path: Path,
+) -> None:
+    import shutil
+
+    complete = read_outputs(generate(build_repo(tmp_path / "complete")))
+    repo = build_repo(tmp_path / "missing")
+    shutil.rmtree(repo / "docs" / "results" / "raw" / "m1-metrics-direct-r3")
+    with pytest.raises(Exception, match="m1-metrics-direct-r3"):
+        report.main(repo)
+    results = repo / "docs" / "results"
+    assert read_outputs(results) == complete
+    assert not (results / "tables-metrics.md").exists()
+    assert not (results / "summary-metrics.json").exists()
+
+
+@pytest.mark.parametrize("run_id", METRICS_IDS)
+def test_a_smoke_folder_of_every_metrics_id_is_listed_in_the_metrics_outputs(
+    tmp_path: Path, run_id: str
+) -> None:
+    name = f"smoke-{run_id}-123456"
+    results = generate(build_repo(tmp_path, smoke=(name,)))
+    assert smoke_items((results / "tables-metrics.md").read_text(encoding="utf-8")) == [name]
+    summary = json.loads((results / "summary-metrics.json").read_text(encoding="utf-8"))
+    assert summary["smoke_runs"] == [name]
+    assert smoke_items((results / "tables.md").read_text(encoding="utf-8")) == []
+
+
+def test_the_smoke_list_is_sorted_whatever_order_the_directory_lists_them_in(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = build_repo(tmp_path, smoke=(NEW_SMOKE_2, NEW_SMOKE))
+    original = Path.glob
+
+    def backwards(self: Path, pattern: str, **kwargs: Any) -> Any:
+        return iter(sorted(original(self, pattern, **kwargs), reverse=True))
+
+    monkeypatch.setattr(Path, "glob", backwards)
+    results = generate(repo)
+    assert smoke_items((results / "tables-metrics.md").read_text(encoding="utf-8")) == [
+        NEW_SMOKE,
+        NEW_SMOKE_2,
+    ]
+    summary = json.loads((results / "summary-metrics.json").read_text(encoding="utf-8"))
+    assert summary["smoke_runs"] == [NEW_SMOKE, NEW_SMOKE_2]
+
+
+def test_a_file_named_like_a_smoke_folder_is_not_a_smoke_run(tmp_path: Path) -> None:
+    repo = build_repo(tmp_path)
+    (repo / "docs" / "results" / "raw" / NEW_SMOKE).write_text("not a folder", encoding="utf-8")
+    results = generate(repo)
+    assert smoke_items((results / "tables-metrics.md").read_text(encoding="utf-8")) == []
+    summary = json.loads((results / "summary-metrics.json").read_text(encoding="utf-8"))
+    assert summary["smoke_runs"] == []
+
+
+def test_the_metrics_files_have_unix_newlines_and_name_their_own_catalog(tmp_path: Path) -> None:
+    results = generate(build_repo(tmp_path))
+    for name in ("tables-metrics.md", "summary-metrics.json"):
+        assert b"\r" not in (results / name).read_bytes(), name
+    text = (results / "tables-metrics.md").read_text(encoding="utf-8")
+    assert "metrics" in text.splitlines()[0].lower()
+    assert "loadtest/runs-metrics.json" in text

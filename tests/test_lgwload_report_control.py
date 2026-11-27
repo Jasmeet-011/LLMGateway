@@ -527,3 +527,51 @@ def test_the_other_outputs_are_the_same_whether_or_not_a_control_run_is_missing(
     with pytest.raises(Exception, match="m1-control-gateway-r1"):
         report.main(repo)
     assert read_outputs(repo / "docs" / "results") == complete
+
+
+# Found by mutation checks (M19, Mode 2): every control id's smoke run, the order of the list, a
+# file that only looks like a smoke folder, and the written files.
+
+
+@pytest.mark.parametrize("run_id", CONTROL_IDS)
+def test_a_smoke_folder_of_every_control_id_is_listed_in_the_control_outputs(
+    tmp_path: Path, run_id: str
+) -> None:
+    name = f"smoke-{run_id}-123456"
+    results = generate(build_repo(tmp_path, smoke=(name,)))
+    assert smoke_items(tables_of(results)) == [name]
+    assert summary_of(results)["smoke_runs"] == [name]
+    assert smoke_items((results / "tables.md").read_text(encoding="utf-8")) == []
+    assert smoke_items((results / "tables-metrics.md").read_text(encoding="utf-8")) == []
+
+
+def test_the_control_smoke_list_is_sorted_whatever_order_the_directory_lists_them_in(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = build_repo(tmp_path, smoke=(CONTROL_SMOKE_2, CONTROL_SMOKE))
+    original = Path.glob
+
+    def backwards(self: Path, pattern: str, **kwargs: Any) -> Any:
+        return iter(sorted(original(self, pattern, **kwargs), reverse=True))
+
+    monkeypatch.setattr(Path, "glob", backwards)
+    results = generate(repo)
+    assert smoke_items(tables_of(results)) == [CONTROL_SMOKE, CONTROL_SMOKE_2]
+    assert summary_of(results)["smoke_runs"] == [CONTROL_SMOKE, CONTROL_SMOKE_2]
+
+
+def test_a_file_named_like_a_control_smoke_folder_is_not_a_smoke_run(tmp_path: Path) -> None:
+    repo = build_repo(tmp_path)
+    (repo / "docs" / "results" / "raw" / CONTROL_SMOKE).write_text("not a folder", encoding="utf-8")
+    results = generate(repo)
+    assert smoke_items(tables_of(results)) == []
+    assert summary_of(results)["smoke_runs"] == []
+
+
+def test_the_control_files_have_unix_newlines_and_name_their_own_catalog(tmp_path: Path) -> None:
+    results = generate(build_repo(tmp_path))
+    for name in ("tables-control.md", "summary-control.json"):
+        assert b"\r" not in (results / name).read_bytes(), name
+    text = tables_of(results)
+    assert "control" in text.splitlines()[0].lower()
+    assert "loadtest/runs-control.json" in text

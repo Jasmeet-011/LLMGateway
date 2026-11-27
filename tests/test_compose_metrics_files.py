@@ -269,3 +269,11 @@ def test_no_secret_or_key_is_in_the_scrape_config() -> None:
     text = PROMETHEUS.read_text(encoding="utf-8")
     assert "lgw_" not in text
     assert "password" not in text.lower()
+
+
+# Found by a mutation check (M19, Mode 2): Prometheus scrapes `api:9100`, so the api may not move
+# the metrics port elsewhere.
+
+
+def test_the_api_does_not_move_the_metrics_port_off_9100() -> None:
+    assert environment(service_block("api")).get("LLMGATEWAY_METRICS_PORT", "9100") == "9100"

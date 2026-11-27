@@ -245,3 +245,39 @@ async def test_each_broken_metric_has_its_own_one_line_not_one_line_for_all(
     async with rig_.client() as client:
         await client.post("/v1/chat", json=chat_body())
     assert len(failed_metrics(all_logs)) >= 4
+
+
+# Found by mutation checks (M19, Mode 2): the fallbacks counter and the queue-depth gauge each have
+# an except branch no earlier test reached.
+
+
+@pytest.mark.asyncio
+async def test_a_broken_fallbacks_counter_is_reported_once_and_the_fallback_still_serves(
+    monkeypatch: pytest.MonkeyPatch, all_logs: Any
+) -> None:
+    rig_ = rig(UsageAdapter(results=[Fail(unavailable())]), UsageAdapter())
+    monkeypatch.setattr(values.MutexValue, "inc", broken_inc)
+    async with rig_.client() as client:
+        for _ in range(3):
+            assert_normal_answer(await client.post("/v1/chat", json=chat_body()))
+    names = failed_metrics(all_logs)
+    assert names.count("gateway_fallbacks_total") == 1
+    assert len(names) == len(set(names))
+
+
+def test_a_queue_depth_gauge_that_cannot_watch_the_queue_is_reported_once_and_the_recorder_is_built(
+    monkeypatch: pytest.MonkeyPatch, all_logs: Any
+) -> None:
+    from metrics_support import new_metrics
+    from prometheus_client import Gauge
+    from usage_support import make_recorder
+
+    def broken_set_function(self: Any, f: Any) -> None:
+        raise RuntimeError(MARKER)
+
+    monkeypatch.setattr(Gauge, "set_function", broken_set_function)
+    metrics = new_metrics()
+    make_recorder(metrics=metrics)
+    make_recorder(metrics=metrics)
+    assert failed_metrics(all_logs) == ["gateway_usage_queue_depth"]
+    assert not any(MARKER in r.getMessage() for r in failure_records(all_logs))

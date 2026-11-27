@@ -833,3 +833,79 @@ async def test_a_stream_request_through_the_app_that_falls_back_is_counted() -> 
         response = await client.post("/v1/chat", json={**chat_body(), "stream": True})
     assert response.status_code == 200
     assert fallbacks(rig_.metrics) == {(ALIAS, FIRST.instance, SECOND.instance): 1.0}
+
+
+# Found by mutation checks (M19, Mode 2): a hook that ran before the state moved, a fallback counted
+# for a move the client's disconnect stopped, and a breaker built twice for a shared instance.
+
+
+def test_the_breaker_is_already_in_its_new_state_when_on_change_is_called() -> None:
+    from stream_support import FakeClock
+
+    from llmgateway.breaker import CircuitBreaker
+
+    clock = FakeClock()
+    held: list[Any] = []
+    states_seen: list[tuple[str, str, str]] = []
+
+    def on_change(old: str, new: str) -> None:
+        states_seen.append((old, new, held[0].state))
+
+    breaker = CircuitBreaker(
+        "instance-x", tripwire(), clock=clock, wall_clock=clock, on_change=on_change
+    )
+    held.append(breaker)
+    permit = breaker.acquire()
+    assert permit is not None
+    breaker.record_failure(permit)
+    clock.advance(COOLDOWN)
+    probe = breaker.acquire()
+    assert probe is not None
+    breaker.record_success(probe)
+    # The third field is what the breaker itself reports inside the callback: the state it moved to.
+    assert states_seen == [
+        ("closed", "open", "open"),
+        ("open", "half_open", "half_open"),
+        ("half_open", "closed", "closed"),
+    ]
+
+
+@pytest.mark.asyncio
+async def test_a_client_that_left_before_the_move_to_the_next_entry_counts_no_fallback() -> None:
+    gateway, metrics = with_metrics(
+        UsageAdapter(results=[Fail(unavailable())]), UsageAdapter(results=[Answer()])
+    )
+    with pytest.raises(ClientDisconnected):
+        await gateway.router.serve(plain(), is_disconnected=Client(True))
+    assert total(metrics, FALLBACKS) == 0
+    assert attempts(metrics) == {(FIRST.instance, "unavailable"): 1.0}
+
+
+def test_two_aliases_sharing_an_instance_set_its_gauge_from_one_breaker_not_two() -> None:
+    from metrics_support import metrics_module
+    from stream_support import SequenceRandom
+
+    from llmgateway.router import Router
+
+    built: list[str] = []
+
+    class Spy(metrics_module().Metrics):  # type: ignore[misc]
+        def breaker_built(self, instance: str) -> None:
+            built.append(instance)
+            super().breaker_built(instance)
+
+    gateway = Gateway(UsageAdapter(), UsageAdapter())
+    metrics = Spy()
+    router = Router(
+        {ALIAS: gateway.routes, "other": gateway.routes},
+        policy=gateway.policy,
+        breaker_policy=gateway.breaker_policy,
+        sleep=gateway.sleep,
+        clock=gateway.clock,
+        random=SequenceRandom(0.5),
+        wall_clock=gateway.wall,
+        metrics=metrics,
+    )
+    assert sorted(built) == sorted([FIRST.instance, SECOND.instance])
+    assert router.breaker(FIRST.instance) is router.breaker(FIRST.instance)
+    assert labels_of(metrics, BREAKER, "instance") == {FIRST.instance, SECOND.instance}

@@ -355,3 +355,35 @@ def test_main_with_a_taken_metrics_port_writes_one_warning_and_still_serves(
         lines[0],
     ), lines[0]
     assert "Traceback" not in result.stderr
+
+
+# Found by a mutation check (M19, Mode 2): `router_from_env` and `recorder_from_env` hand the
+# metrics they are given to the router and the recorder.
+
+HELPERS_PROBE = """
+import json
+import os
+
+import llmgateway.main as main
+from llmgateway.config import load_config
+from llmgateway.metrics import Metrics
+
+for_router, for_recorder = Metrics(), Metrics()
+main.router_from_env(os.environ, for_router)
+main.recorder_from_env(os.environ, main.checked_prices(load_config(os.environ)), for_recorder)
+print(json.dumps({
+    "breaker": for_router.registry.get_sample_value("gateway_breaker_state", {"instance": "mock"}),
+    "queue": for_recorder.registry.get_sample_value("gateway_usage_queue_depth"),
+}))
+"""
+
+
+def test_the_env_helpers_give_the_metrics_they_are_passed_to_the_router_and_the_recorder() -> None:
+    script = child_prelude() + STORE_PRELUDE + HELPERS_PROBE
+    # The script is fixed text above, not outside input.
+    result = subprocess.run(  # noqa: S603
+        [sys.executable, "-c", script], env=_env(), capture_output=True, text=True, check=False
+    )
+    assert result.returncode == 0, result.stderr
+    out: dict[str, Any] = json.loads(result.stdout.strip().splitlines()[-1])
+    assert out == {"breaker": 0.0, "queue": 0.0}

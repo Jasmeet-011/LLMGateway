@@ -313,3 +313,59 @@ async def test_a_server_that_starts_writes_no_metrics_line_at_warning_or_above(
     async with app.router.lifespan_context(app):
         pass
     assert [r for r in metrics_records(all_logs) if r.levelno >= 30] == []
+
+
+# Found by a mutation check (M19, Mode 2): shutting the server down on the event loop's own thread
+# would pass every other test here, since `serve_forever` ends within half a second either way.
+
+
+@pytest.mark.asyncio
+async def test_stop_server_shuts_down_off_the_loop_thread_then_closes_the_socket() -> None:
+    from typing import cast
+
+    from llmgateway.metrics import stop_server
+
+    loop_thread = threading.get_ident()
+    calls: list[tuple[str, int]] = []
+
+    class FakeServer:
+        def shutdown(self) -> None:
+            calls.append(("shutdown", threading.get_ident()))
+
+        def server_close(self) -> None:
+            calls.append(("server_close", threading.get_ident()))
+
+    await stop_server(cast(Any, FakeServer()))
+    assert [name for name, _ in calls] == ["shutdown", "server_close"]
+    assert calls[0][1] != loop_thread
+
+
+@pytest.mark.asyncio
+async def test_a_server_that_cannot_be_stopped_still_lets_every_part_close(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import llmgateway.app as app_module
+    from llmgateway.metrics import stop_server as real_stop
+
+    async def stop_then_fail(server: Any) -> None:
+        await real_stop(server)  # so the test leaves no thread or port behind
+        raise RuntimeError("stop failed")
+
+    monkeypatch.setattr(app_module, "stop_server", stop_then_fail)
+    port = free_port()
+    log: list[str] = []
+    app = create_app(
+        router=Probe("router", port, log),  # type: ignore[arg-type]
+        authenticator=make_authenticator(),
+        limiter=Probe("limiter", port, log),  # type: ignore[arg-type]
+        metrics=new_metrics(),
+        metrics_address=(HOST, port),
+    )
+    with pytest.raises(RuntimeError, match="stop failed"):
+        async with app.router.lifespan_context(app):
+            pass
+    assert [entry.split(" ")[0] for entry in log] == [
+        "limiter.warm",
+        "router.close",
+        "limiter.close",
+    ]

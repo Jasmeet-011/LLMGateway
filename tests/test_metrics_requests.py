@@ -525,3 +525,25 @@ async def test_a_streams_duration_is_its_whole_length_and_its_first_byte_is_not(
     assert first < DELAY * 0.5, first
     assert whole >= DELAY * 0.9, whole
     assert present(rig_.metrics, f"{DURATION}_sum", alias="fast", stream="true")
+
+
+# Found by a mutation check (M19, Mode 2): a stream's first byte is timed from the request reaching
+# the gateway, so time spent before the handler (here, the limiter) is in it.
+
+
+class SlowLimiter(FakeLimiter):
+    """Takes `DELAY` real seconds to decide, which is before the handler runs."""
+
+    async def take(self, key_id: str) -> Any:
+        await asyncio.sleep(DELAY)
+        return await super().take(key_id)
+
+
+@pytest.mark.asyncio
+async def test_the_first_byte_is_timed_from_the_request_reaching_the_gateway() -> None:
+    rig_ = rig(UsageAdapter([Text("a"), Done()]), limiter=SlowLimiter())
+    async with rig_.client() as client:
+        response = await client.post("/v1/chat", json=stream_body())
+    assert response.status_code == 200
+    assert value(rig_.metrics, f"{FIRST_BYTE}_count", alias="fast") == 1
+    assert value(rig_.metrics, f"{FIRST_BYTE}_sum", alias="fast") >= DELAY * 0.9
