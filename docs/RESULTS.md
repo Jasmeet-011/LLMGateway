@@ -99,7 +99,7 @@ Measurement 5 is correct when, in the burst, the 200s are at most 20 plus one pe
 
 All 30 runs of the catalog ran once, in catalog order, from a script that called `.\loadtest\run.ps1 -Run <id>` for each id and would have stopped at the first failure. None failed: k6 exited 0 in all 30, and every run's output is committed under [results/raw/](results/raw/).
 
-**Defect: the laptop went into Modern Standby during the batch.** Windows' System log has Kernel-Power event 506, "The system is entering Modern Standby", at 20:36:01 UTC, and no exit event (507) after it through 21:36, when the log was checked. The batch ran unattended and the machine was not kept awake (recorded in PROGRESS.md's mistakes log). The conditions above describe an awake machine; from 20:36:01 they did not hold.
+**Defect: the laptop went into Modern Standby during the batch.** Windows' System log has Kernel-Power event 506, "The system is entering Modern Standby", at 20:36:01 UTC, and no exit event (507) after it through 21:36, when the log was checked. The batch ran unattended and the machine was not kept awake (recorded in the mistakes log of PROGRESS.md, the project's private notes, not in this repository). The conditions above describe an awake machine; from 20:36:01 they did not hold.
 
 - m1-direct-r1, m1-gateway-r1 and m1-nokeycache-r1 (20:31:01 to 20:35:16) ran awake.
 - m1-direct-r2 (from 20:35:16) was hit mid-run: standby began 36 s after its start, and from that second the direct mock stopped answering in time. Response times rose to 29 s, 23 requests failed with "connection reset by peer", and k6 dropped 1,212 iterations.
@@ -184,7 +184,7 @@ Each is `.\loadtest\run.ps1 -Run <id> -Smoke`: 2 virtual users for 5 s, which re
 | # | Attempt | Outcome | Output |
 | --- | --- | --- | --- |
 | 1 | `-Run m1-gateway-r1 -Smoke`, about 20:04 | Failed before k6: the runner called `docker -f ...` without `compose` (exit 125). Fixed in the runner. | none was written (it stopped before making its folder) |
-| 2 | `-Run m1-gateway-r1 -Smoke`, `smoke-m1-gateway-r1-200440` | Failed: k6 exit 2. Docker Compose 2.34 panics on `run -e` for a service with no `environment` map. Fixed by giving the `k6` service a default `TARGET`. | **Deleted before the retry**, so not in the repo: it held `api.log`, an empty `k6.txt` and `run.json`, and no records. That deletion broke the rule that every run's output is kept (PROGRESS.md mistakes log). |
+| 2 | `-Run m1-gateway-r1 -Smoke`, `smoke-m1-gateway-r1-200440` | Failed: k6 exit 2. Docker Compose 2.34 panics on `run -e` for a service with no `environment` map. Fixed by giving the `k6` service a default `TARGET`. | **Deleted before the retry**, so not in the repo: it held `api.log`, an empty `k6.txt` and `run.json`, and no records. That deletion broke the rule that every run's output is kept (recorded in the mistakes log of PROGRESS.md, the project's private notes). |
 | - | Two hand-run `docker compose run ... k6 run ...` commands, to read the panic | Same panic, before any container started | none |
 | 3 | `smoke-m1-gateway-r1-200534` | Passed | [raw](results/raw/smoke-m1-gateway-r1-200534/) |
 | 4 | `smoke-m1-direct-r1-200627` | Passed | [raw](results/raw/smoke-m1-direct-r1-200627/) |
