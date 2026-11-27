@@ -4,7 +4,7 @@ The detailed reference behind the [README](../README.md)'s quickstart: what each
 
 ## Request lifecycle
 
-What happens to one `POST /v1/chat`, in order. [FLOW.md](../FLOW.md) is the full spec, with the reason for each step's place.
+What happens to one `POST /v1/chat`, in order; [FLOW.md](../FLOW.md) gives the reason for each step's place.
 
 1. **API key.** It is checked before the body is read: SHA-256 digests compared in constant time against Postgres, with a 10 s per-process cache. A bad key gets 401. If Postgres cannot answer within 2 s, the request gets 503 and auth fails closed.
 2. **Body size.** A body over 1 MiB gets 413 before it is parsed.
@@ -61,9 +61,9 @@ The router retries retryable failures: up to 3 attempts per alias entry with jit
 
 Each provider instance has a circuit breaker, held in process memory, so with several workers each has its own (D-055). 15 failures in the last 20 outcomes open it; timeouts, provider failures and auth errors are failures, and rate limits and bad requests are neutral and do not count (D-056, D-057). While it is open no call is made: a retry in progress stops, and the request moves to the alias's next entry; it gets 503 `provider_circuit_open` with `Retry-After` only when every entry refused (D-058, D-060). After 30 s the next request is a single trial call: if it succeeds the breaker closes, and if it fails the cooldown restarts. Every state change writes one `breaker_state_change` log line with the time, instance, from-state, to-state and reason (D-059).
 
-A request goes down its alias's list: everything but a bad request moves to the next entry, including rate limits, auth errors and a malformed 2xx, and an empty `max_tokens` answer counts as an answer (D-060). The client gets the last failure that really happened. One 90 s deadline covers the whole request, and a non-last entry must finish 30 s before it, so a hung first entry still leaves the next one time (D-061). Each move writes one `fallback_taken` log line. The response's `provider_instance` names the config instance that served (D-063). Before each retry and each move the gateway checks that the client is still connected; if it has gone, no further call is made and the request line says `status=499` (D-062).
+A request goes down its alias's list: everything but a bad request moves to the next entry, including rate limits, auth errors and a malformed 2xx, and an empty `max_tokens` answer counts as an answer (D-060). The client gets the last failure that really happened. One 90 s deadline covers the whole request, and a non-last entry must finish 30 s before it, so a hung first entry still leaves the next one time (D-061). Each move writes one `fallback_taken` log line. Before each retry and each move the gateway checks that the client is still connected; if it has gone, no further call is made and the request line says `status=499` (D-062).
 
-Set `stream` to true and the same endpoint answers with server-sent events: `delta` events, then one `end` event with the usage and everything else a normal response carries, in the same shape for Claude, Gemini and the mock (D-073). For Claude and Gemini that is proven against provider frames built from their docs, and one real streaming request per provider passed in the owner's live run on 2026-11-11 (D-074, D-075). Two more live runs showed Gemini's streamed usage counts are cumulative and its thinking count repeats its final value on every chunk, so the gateway takes the last value and never adds them up (D-075, D-097). Terminal 2, with the mock:
+Set `stream` to true and the same endpoint answers with server-sent events: `delta` events, then one `end` event with the usage and everything else a normal response carries, in the same shape for Claude, Gemini and the mock (D-073). For Claude and Gemini that is proven against provider frames built from their docs, and one real streaming request per provider passed in my live run on 2026-11-11 (D-074, D-075). Two more live runs showed Gemini's streamed usage counts are cumulative and its thinking count repeats its final value on every chunk, so the gateway takes the last value and never adds them up (D-075, D-097). Terminal 2, with the mock:
 
 ```powershell
 $body = @{ model = "mock"; max_tokens = 32; stream = $true; messages = @(@{ role = "user"; content = "hello there" }) } | ConvertTo-Json -Depth 5
@@ -146,7 +146,7 @@ The values belong to one process and start from zero when it starts (D-130). The
 
 ## Tests and CI
 
-`.\scripts\check.ps1` runs `uv sync --locked`, pytest, ruff, ruff format and mypy, and prints `PASS` ([CLAUDE.md](../CLAUDE.md)). Two kinds of test are left out of a plain `uv run pytest`: `live`, which call the real providers and only the owner runs, and `integration`, which need the Compose stack:
+`.\scripts\check.ps1` runs `uv sync --locked`, pytest, ruff, ruff format and mypy, and prints `PASS` ([CLAUDE.md](../CLAUDE.md)). Two kinds of test are left out of a plain `uv run pytest`: `live`, which call the real providers and which only I run, and `integration`, which need the Compose stack:
 
 ```powershell
 docker compose up --build --wait

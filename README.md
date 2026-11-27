@@ -46,7 +46,7 @@ The checks run cheapest first, and each one protects the next: a bad key is refu
 Measured with k6 against mock providers on one laptop ([conditions](docs/RESULTS.md#conditions)):
 
 - **Through a [30 s full outage](docs/RESULTS.md#m8-outage) of one provider, [100%](docs/RESULTS.md#m8-window) of requests were served with fallback on, and [0%](docs/RESULTS.md#m8-window) with it off**, in all three runs of each, at 50 req/s.
-- **The gateway adds about [1 ms at p50](docs/RESULTS.md#m1-control-results)** over the same mock called directly: 0.76 to 1.10 ms across all 12 gateway runs (key cache 10 s) on 2026-11-13 and 2026-11-27, with and without metrics. p95 depended on the machine's state, 2.0 ms on 2026-11-13 and 2.4 to 5.7 ms on 2026-11-27 with or without metrics, so the metrics' cost is below what these runs can detect ([control runs](docs/RESULTS.md#m1-control-results)).
+- **The gateway adds about [1 ms at p50](docs/RESULTS.md#m1-control-results)** over the same mock called directly: 0.76 to 1.10 ms across all 12 gateway runs (key cache 10 s) on 2026-11-13 and 2026-11-27, with and without metrics. p95 followed the machine's state instead: 2.0 ms on 2026-11-13 and 2.4 to 5.7 ms on 2026-11-27, with metrics on or off, so their cost is below what these runs can detect ([control runs](docs/RESULTS.md#m1-control-results)).
 
 ![Success rate per second with fallback on and off during a 30 s outage of one provider, and each run's breaker state](docs/results/m8-outage.svg)
 
@@ -130,7 +130,7 @@ Every decision, with the alternatives it beat and its risks, has its own file in
 
 - **Test-first.** From milestone M7 on, a separate tester agent wrote each milestone's tests from the spec, not from the code. From M9 on, each milestone's tests were run and seen failing before any implementation was written.
 - **Mutation-checked.** From M7 on (and for the earlier error-mapping tests), every failure-path test was checked by breaking the code it guards on purpose and confirming the test fails.
-- **No real provider calls in the default run.** Unit tests use fakes, `httpx.MockTransport` and the mock provider. Tests that call the real Claude and Gemini APIs are marked `live` and run only by the owner.
+- **No real provider calls in the default run.** Unit tests use fakes, `httpx.MockTransport` and the mock provider. Tests that call the real Claude and Gemini APIs are marked `live`, and only I run them.
 - **Integration tests on real Postgres and Redis.** They run against the Compose stack: the rate-limit script on the real Redis, exactly the allowed number passing under concurrency, tenant isolation in the cache, and Postgres and Redis outages ([D-081](docs/decisions/D-081.md)).
 - **CI.** GitHub Actions runs `uv sync --locked`, ruff, ruff format, mypy (strict) and pytest, then builds the Compose stack and runs the integration tests, on every push to `main` ([D-080](docs/decisions/D-080.md)).
 
