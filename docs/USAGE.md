@@ -108,7 +108,7 @@ Every gateway log line starts with its time in UTC with an explicit offset, such
 
 ### With Docker Compose
 
-Docker with Compose v2. From a clean clone, this builds the gateway's image, starts Postgres, runs the migrations once in a `migrate` container, then starts the gateway and Redis, and returns once they are healthy (D-078, D-092). Then it makes a key in the gateway's container and calls the gateway with it:
+Docker with Compose v2. From a clean clone, this builds the gateway's image, starts Postgres, runs the migrations once in a `migrate` container, then starts the gateway, Redis and Prometheus, and returns once they are healthy (D-078, D-092, D-131). Then it makes a key in the gateway's container and calls the gateway with it:
 
 ```powershell
 docker compose up --build --wait
