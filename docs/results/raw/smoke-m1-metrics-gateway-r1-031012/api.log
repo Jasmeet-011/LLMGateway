@@ -1,0 +1,800 @@
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+2026-11-27T03:10:16.491+00:00 INFO llmgateway.ratelimit ratelimit_warm opened=50 of=50
+2026-11-27T03:10:16.620+00:00 INFO llmgateway.cache cache_warm opened=50 of=50
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:48714 - "GET /healthz HTTP/1.1" 200 OK
+2026-11-27T03:10:19.813+00:00 INFO llmgateway.request request_id=gw_fe6ec65c99ff4d4397f01ee80e1bd882 tenant=- key_id=- provider=- model=- status=200 latency_ms=1.2 provider_model=-
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.556+00:00 INFO llmgateway.request request_id=gw_c5e45eafb81249cf93610cf2a7ffbf04 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=48.8 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.560+00:00 INFO llmgateway.request request_id=gw_c5ab7ad40c704181ab885ff0e5720ee1 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=57.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.583+00:00 INFO llmgateway.request request_id=gw_c5b9b2bb0e1d496cba82a14615956492 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.585+00:00 INFO llmgateway.request request_id=gw_4426b8b9ddfd4d50b648f3d5cfa93d30 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.608+00:00 INFO llmgateway.request request_id=gw_2d667168505c446d8b151e33b2f1c224 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.4 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.609+00:00 INFO llmgateway.request request_id=gw_d8403b512f9d443f805634d159c9e187 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.1 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.633+00:00 INFO llmgateway.request request_id=gw_377fe12b482c458393750bfbacaf2553 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.633+00:00 INFO llmgateway.request request_id=gw_e3e16492296547839d018acdeb050c7f tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.2 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.657+00:00 INFO llmgateway.request request_id=gw_b399d3853e5b496c8f71c97166a94013 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+2026-11-27T03:10:22.658+00:00 INFO llmgateway.request request_id=gw_180fd0dadf224a8a8478e4e5f97bd91b tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.683+00:00 INFO llmgateway.request request_id=gw_0d81b5e175da484a83cc271767acb173 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.684+00:00 INFO llmgateway.request request_id=gw_f25d3041d5f84e2d9f8d6c3cf503671d tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.708+00:00 INFO llmgateway.request request_id=gw_b7ec99696f324cd88071d4959b943772 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.0 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.709+00:00 INFO llmgateway.request request_id=gw_5bc58bcdf7a740ca9f8f56811f8a8cca tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.1 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.733+00:00 INFO llmgateway.request request_id=gw_29e7d59a2e9a4477b908cdc6e557422d tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.734+00:00 INFO llmgateway.request request_id=gw_0ff316d9191349c2957a48c0d1a4b7f8 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.9 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.758+00:00 INFO llmgateway.request request_id=gw_cdfc477862664b2bae59a6c6d45299a3 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.2 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.759+00:00 INFO llmgateway.request request_id=gw_1065e5ffb38244d48dc3326fed4fcee0 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.4 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.784+00:00 INFO llmgateway.request request_id=gw_445093b2a3fd41e893bd3bb66f64b1a5 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.785+00:00 INFO llmgateway.request request_id=gw_8e4958ee298640f8b830428538ce6098 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.9 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.810+00:00 INFO llmgateway.request request_id=gw_0509fb8ebac94922a9d6a5692e9454ad tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.9 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.811+00:00 INFO llmgateway.request request_id=gw_ea96c1f755be430b9825cc58e7d42ecd tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.3 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.836+00:00 INFO llmgateway.request request_id=gw_6fe741b346034a2c9573554c28d37bc3 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.836+00:00 INFO llmgateway.request request_id=gw_3ebf413481434bd1adbc425e6c741e9a tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.4 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.860+00:00 INFO llmgateway.request request_id=gw_daea96e6a1fb424c9037191914b25c4f tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.861+00:00 INFO llmgateway.request request_id=gw_b65dfddfbbad47728ece187accf01b99 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.885+00:00 INFO llmgateway.request request_id=gw_f3b575222db741938fc44cf3193f9069 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.5 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.887+00:00 INFO llmgateway.request request_id=gw_c38bf216c4814afcac233e33a1649bd3 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.3 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.911+00:00 INFO llmgateway.request request_id=gw_947ac48d1652460b809702abf52a40d9 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.4 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.911+00:00 INFO llmgateway.request request_id=gw_ea2052542ba84cfa901a66a78fd2813a tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.936+00:00 INFO llmgateway.request request_id=gw_eed7f51c69384a34b5b631a1061b6d07 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.937+00:00 INFO llmgateway.request request_id=gw_99f577c2dc6b41a387a9e57b219a6568 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.960+00:00 INFO llmgateway.request request_id=gw_c7dd7ce4aa0a43e2876a5dc763f4d1a8 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.3 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.961+00:00 INFO llmgateway.request request_id=gw_2be381bc0a3440ebac3b82a198108986 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.986+00:00 INFO llmgateway.request request_id=gw_c1f4b22df45d4da9b069ce68bfea8529 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.4 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:22.987+00:00 INFO llmgateway.request request_id=gw_e9cc115f70064b87a239a5b456df4d04 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.1 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.011+00:00 INFO llmgateway.request request_id=gw_6cf23da47a21460c8f71afc3f8827cb0 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.3 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.012+00:00 INFO llmgateway.request request_id=gw_a1d7d8f75b204bcdbbba1a1f487d49ce tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.036+00:00 INFO llmgateway.request request_id=gw_cdb0385037e049e18541e4b8f2a2bec8 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.037+00:00 INFO llmgateway.request request_id=gw_f74522b08ea5489c872004c060750b37 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.060+00:00 INFO llmgateway.request request_id=gw_84a7c0b903954604909b7ad3411f8417 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.5 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.061+00:00 INFO llmgateway.request request_id=gw_bd4a09511e934444a5276ec164d140b2 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.1 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.086+00:00 INFO llmgateway.request request_id=gw_04a93b36686349a782fd3282a88abd59 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.2 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.089+00:00 INFO llmgateway.request request_id=gw_4a09be18e47c4cab855759833b461c43 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=26.1 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.119+00:00 INFO llmgateway.request request_id=gw_8a77303c00e04161a33dbc429e46bf71 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=27.0 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.120+00:00 INFO llmgateway.request request_id=gw_474c906e92db4cedb2e535688e00c516 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=26.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.145+00:00 INFO llmgateway.request request_id=gw_6097fc549c6645c7b5e58287187fecb5 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.0 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.149+00:00 INFO llmgateway.request request_id=gw_43ae5a87ac3741d2bab3392641d5ac2d tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=26.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.180+00:00 INFO llmgateway.request request_id=gw_281ee7bf03ef4083abbee617c2fb7869 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=27.5 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.181+00:00 INFO llmgateway.request request_id=gw_dc45e180deae471c90f41bd45fee0979 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=26.4 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.207+00:00 INFO llmgateway.request request_id=gw_ea9713ea450f4632919176b51d2b1ba2 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.5 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.208+00:00 INFO llmgateway.request request_id=gw_f3b172027ec14ac4b880632a12f46eaf tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.232+00:00 INFO llmgateway.request request_id=gw_f1ad9a7895e84dee83f8e27c36e0e233 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.3 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.233+00:00 INFO llmgateway.request request_id=gw_6fb6cdf76f1542b4b9d5ffc35cc7f72d tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.3 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.257+00:00 INFO llmgateway.request request_id=gw_98cc6b615b6945cfbc318c7d9c449763 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.2 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.258+00:00 INFO llmgateway.request request_id=gw_a8d4001d045f4e5c961550a127f998a6 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.9 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.281+00:00 INFO llmgateway.request request_id=gw_50a5790a34fb41b3b2c53a0fc1467fca tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=21.9 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.282+00:00 INFO llmgateway.request request_id=gw_ce91263b5f694afdb96992156741096a tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.2 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.305+00:00 INFO llmgateway.request request_id=gw_46176754c8ba403aaeecf16733a03cc7 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.5 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.307+00:00 INFO llmgateway.request request_id=gw_b3be5117db4b46ff9a743526e2e7cc9a tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.331+00:00 INFO llmgateway.request request_id=gw_4e7d310969eb426393ae90f986d84744 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.4 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.332+00:00 INFO llmgateway.request request_id=gw_ff58bdef6f324cc6a41dc8b903e6a117 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.3 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.355+00:00 INFO llmgateway.request request_id=gw_b22aed2eeff94e4faf58e58b5f1686c5 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.356+00:00 INFO llmgateway.request request_id=gw_84dda9f07bd945198045669c6618d4b5 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.379+00:00 INFO llmgateway.request request_id=gw_4e8bee064bae4e7e82b0aec89feb1a61 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.380+00:00 INFO llmgateway.request request_id=gw_69ea4cd6a7804546bb35a8e68baff36b tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.5 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.404+00:00 INFO llmgateway.request request_id=gw_307f6045f7a4473c9e578ea61c11a5a4 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.404+00:00 INFO llmgateway.request request_id=gw_0a6febd9d1b544c8a94aeb8ca1d36290 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.428+00:00 INFO llmgateway.request request_id=gw_3af3f2ae755f41b7ab1945aeeb821968 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.430+00:00 INFO llmgateway.request request_id=gw_865e774d04b0461fa87c8b71cda23f09 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.453+00:00 INFO llmgateway.request request_id=gw_bae08fe22e614fec82b9f11504424ed0 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.454+00:00 INFO llmgateway.request request_id=gw_4a005ded37cd47048e4f12e7e4887964 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.9 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.479+00:00 INFO llmgateway.request request_id=gw_a6a99d02b2ab45628be204bd8d1e8dba tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.4 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.479+00:00 INFO llmgateway.request request_id=gw_d828a6f8c1c84a5e8c0f6d6a0e9eb802 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.503+00:00 INFO llmgateway.request request_id=gw_0792ecb4753447178ccb5c61d58422d9 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.9 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.504+00:00 INFO llmgateway.request request_id=gw_f2912accc3e84f27a11d7b5d0ef7722e tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.528+00:00 INFO llmgateway.request request_id=gw_e04327500b394225b75aa78a83b7bd99 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.5 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.529+00:00 INFO llmgateway.request request_id=gw_5208b803055d49ffa8842484d486e8c8 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.5 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.552+00:00 INFO llmgateway.request request_id=gw_0aecab9d95db42c19b84009ed0262c91 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.553+00:00 INFO llmgateway.request request_id=gw_ba2006a79b8c4854b5e9adb0612ec321 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.576+00:00 INFO llmgateway.request request_id=gw_b29511273f4043e7a0cf193d7883e951 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.2 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.577+00:00 INFO llmgateway.request request_id=gw_e30c9404f49145c6a64e4ffd4f334e80 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.3 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.600+00:00 INFO llmgateway.request request_id=gw_56c09acc9451424fb4fbf6016b629036 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.9 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.601+00:00 INFO llmgateway.request request_id=gw_bd29ecd8e45d458c98c71bb0c2202074 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.9 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.625+00:00 INFO llmgateway.request request_id=gw_f32bc5738c9547678829ad322948a12d tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.626+00:00 INFO llmgateway.request request_id=gw_a65c1dca9bdd452a8ce3f82761e82aec tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.649+00:00 INFO llmgateway.request request_id=gw_6aa3ea2a2c134476acd4eeaa04cc868a tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.650+00:00 INFO llmgateway.request request_id=gw_5856eab4a6b2498087755222c2bb7b33 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.1 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.673+00:00 INFO llmgateway.request request_id=gw_86838f2081bc4ce3a382ba30fd275067 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.2 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.674+00:00 INFO llmgateway.request request_id=gw_741dfa06f5e14f4e8adc8f23088ec81a tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.3 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.698+00:00 INFO llmgateway.request request_id=gw_bdf103afc9b04bea88e27db737ff2172 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.3 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.699+00:00 INFO llmgateway.request request_id=gw_cf32e9fffed44bdbb140168dce9877e6 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.4 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.722+00:00 INFO llmgateway.request request_id=gw_ee0a79d0c0f346c8bdb8f0b938a6e36c tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.723+00:00 INFO llmgateway.request request_id=gw_cdc496ebd73c4c27981a7723b6deb482 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.1 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.747+00:00 INFO llmgateway.request request_id=gw_a13f3e2e147e4ac49ddd499583cca389 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.748+00:00 INFO llmgateway.request request_id=gw_31c3561ecd3c4aa987bfefc5b7023129 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.1 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.772+00:00 INFO llmgateway.request request_id=gw_e9c9a5d4d8224939a72089e8cc6caea8 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.2 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.773+00:00 INFO llmgateway.request request_id=gw_efc641098baf4027b141a6f739766610 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.3 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.799+00:00 INFO llmgateway.request request_id=gw_87a4509058cb4facab1abcb7620d16a4 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.9 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.801+00:00 INFO llmgateway.request request_id=gw_a67989b8d4764aa4953cb838cd09a38e tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=26.3 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.830+00:00 INFO llmgateway.request request_id=gw_6c502391055643a398e3a5efb0b14923 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=26.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.833+00:00 INFO llmgateway.request request_id=gw_8f0c9c5934834d4180a2cf362af49cf3 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.855+00:00 INFO llmgateway.request request_id=gw_3eaba85477ae4232b6f4b8ad1c3de483 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.2 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.857+00:00 INFO llmgateway.request request_id=gw_28a614d7728d4154942d56c7f4439d53 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=21.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.882+00:00 INFO llmgateway.request request_id=gw_96e30ff4adf94b4596e3c909f59d1ae6 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.2 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.882+00:00 INFO llmgateway.request request_id=gw_e196c79705b3416baa40d010aa1a6086 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.1 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.907+00:00 INFO llmgateway.request request_id=gw_dfeaa4d205f44f1ea5f881872f2cc12b tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.5 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.907+00:00 INFO llmgateway.request request_id=gw_7efc9d77d2c140b2b36d71ebf939fbe8 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.930+00:00 INFO llmgateway.request request_id=gw_1bc6fad3d49f46728a06fc573c719968 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.5 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.931+00:00 INFO llmgateway.request request_id=gw_53cd521877fe4bce9b420dd6b1b2a25c tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.955+00:00 INFO llmgateway.request request_id=gw_daa552d26d414d68b5ba6203f50e73f5 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.0 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.956+00:00 INFO llmgateway.request request_id=gw_2652c45f0a564a4a8d0c0e6b57ee793c tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.2 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.980+00:00 INFO llmgateway.request request_id=gw_6eb3df4a77924b6d97bf253e5c306b42 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:23.980+00:00 INFO llmgateway.request request_id=gw_4aca1d5b55be42239ae687f211ebfd14 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.1 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.005+00:00 INFO llmgateway.request request_id=gw_0a8d39da55e944d4b4b3505b1526a16c tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.4 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.005+00:00 INFO llmgateway.request request_id=gw_7b57b3c16b234b078ad34ed8985f3de5 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.3 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.030+00:00 INFO llmgateway.request request_id=gw_a7f9eab5a53a45ac972eb304b5f6ffc7 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.0 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.030+00:00 INFO llmgateway.request request_id=gw_272818d06ff04863ae1ef55ec257b1a3 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.055+00:00 INFO llmgateway.request request_id=gw_70377840209d4f4e8bb96f6b3491f27a tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.0 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.055+00:00 INFO llmgateway.request request_id=gw_697e5e48b8994b08b98942156d7e9a38 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.079+00:00 INFO llmgateway.request request_id=gw_9b77bd3935424689ad86a9d2afb48ec4 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.080+00:00 INFO llmgateway.request request_id=gw_53c4aa71231c4e12aefec7f111100e15 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.5 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.104+00:00 INFO llmgateway.request request_id=gw_70b32cecfdd24351ba20177c09ab70ff tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.5 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.105+00:00 INFO llmgateway.request request_id=gw_dadec2684e62499580d974e880c9b471 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.2 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.128+00:00 INFO llmgateway.request request_id=gw_2b15eb15d5144958b2d9a04b6b8d7e36 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.5 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.129+00:00 INFO llmgateway.request request_id=gw_abe9aa48fb004e53bae44345b6f911d5 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.152+00:00 INFO llmgateway.request request_id=gw_9c4040c913e14d418c318d23bc5c00a1 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.9 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.153+00:00 INFO llmgateway.request request_id=gw_a00fcb59bd424f8e8abca6c9ba353bab tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.176+00:00 INFO llmgateway.request request_id=gw_c23bfe432dec4b048d96994acfca6138 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.4 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.177+00:00 INFO llmgateway.request request_id=gw_a894b914364b4da28cc909c9edd76e26 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.201+00:00 INFO llmgateway.request request_id=gw_2fa856065d884cd0af223c802d3dd95e tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.9 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.202+00:00 INFO llmgateway.request request_id=gw_ea83ed7c7fa249d392c7e2c7d8aac556 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.226+00:00 INFO llmgateway.request request_id=gw_3c1905cbae81419885316fbc341c2a65 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.3 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.227+00:00 INFO llmgateway.request request_id=gw_3e5d479c8a454a74957b9eb0efd0a29e tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.3 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.250+00:00 INFO llmgateway.request request_id=gw_03bb8ec6813e4a52b6aae225bc1ca91e tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.251+00:00 INFO llmgateway.request request_id=gw_e68debbe78c64e15ae302ae36177f02d tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.274+00:00 INFO llmgateway.request request_id=gw_96a5b0fdc75f483c929013359f8d669e tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.275+00:00 INFO llmgateway.request request_id=gw_15725894ab474c0582bad41ee5bda566 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.299+00:00 INFO llmgateway.request request_id=gw_f41a57d8fcfe414d9441d8c3249d9e46 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.299+00:00 INFO llmgateway.request request_id=gw_f56bc0b180864ba1bc4cfbdb9bebcfc1 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.324+00:00 INFO llmgateway.request request_id=gw_c78608fde047404693b5a296ca6f8345 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.4 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.325+00:00 INFO llmgateway.request request_id=gw_45f4b7d24a54466c958f37b198d48f7e tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.349+00:00 INFO llmgateway.request request_id=gw_1e38e00ed7e142dabcb600de0630552c tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.350+00:00 INFO llmgateway.request request_id=gw_3dbcd0ff9b6841b187ccbce86a4db39c tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.375+00:00 INFO llmgateway.request request_id=gw_27f8c3c3a47d4994910a1d3999a9f1c9 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.9 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.376+00:00 INFO llmgateway.request request_id=gw_c02989eb633040eda3e4138865473210 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.9 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.400+00:00 INFO llmgateway.request request_id=gw_ba3caea5e82940d793f325f95c4a929f tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.5 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.401+00:00 INFO llmgateway.request request_id=gw_8eee28400bf94583aada2a76622f6270 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.9 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.424+00:00 INFO llmgateway.request request_id=gw_2b62db6d26244f258e29b8cf4630de1e tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.4 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.425+00:00 INFO llmgateway.request request_id=gw_2b1dfe026d394e8b97cd71720c185f2e tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.3 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.449+00:00 INFO llmgateway.request request_id=gw_3b665e35fdff431eb9f431205c4cf5eb tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.4 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.451+00:00 INFO llmgateway.request request_id=gw_1ab4954a107a45db8f546b62b4d7fc89 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.5 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.474+00:00 INFO llmgateway.request request_id=gw_e2ab93621d414fd4aeafa89e73a3df8e tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.5 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.475+00:00 INFO llmgateway.request request_id=gw_32e7568666b84b9aa04f87839ef0ad35 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.4 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.498+00:00 INFO llmgateway.request request_id=gw_c324e20446674eaa8061d377e2409e60 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.499+00:00 INFO llmgateway.request request_id=gw_c9452fdbdff943fdbcfdbdd548621332 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.4 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.523+00:00 INFO llmgateway.request request_id=gw_7fb29834f73b4a99ab67882bf3235648 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.523+00:00 INFO llmgateway.request request_id=gw_10a636556701420a94c3b57fba27adb7 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.548+00:00 INFO llmgateway.request request_id=gw_9397d2e4853e4af9989df7fbd24db3dd tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.3 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.548+00:00 INFO llmgateway.request request_id=gw_1c785d35bdcc453a91bad27785c67d00 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.9 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.572+00:00 INFO llmgateway.request request_id=gw_1bf74c3eb5de42bbbaec0c595036db7e tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.573+00:00 INFO llmgateway.request request_id=gw_4686453674c14b8ba8af2220da91ba01 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=21.9 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.596+00:00 INFO llmgateway.request request_id=gw_9bd7e8a2935c48fb97922c15ab555b67 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.9 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.597+00:00 INFO llmgateway.request request_id=gw_f2c9b66f564840f4a6a1ec9e86aa558b tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.624+00:00 INFO llmgateway.request request_id=gw_7fd35b99f41c492ba816ea768aa81b64 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=26.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.628+00:00 INFO llmgateway.request request_id=gw_5597c5c01717487dba87362adb237b99 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=27.7 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.658+00:00 INFO llmgateway.request request_id=gw_68edcf3db65645688ec275a7f7e159e9 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=27.2 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.659+00:00 INFO llmgateway.request request_id=gw_077a991cfd734fc3adb027f479ef9311 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=26.2 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.683+00:00 INFO llmgateway.request request_id=gw_c5f0008c09ba486cbbf6d35406b1d93c tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.684+00:00 INFO llmgateway.request request_id=gw_afefc5e786e64d61b533d2ccc7f0783d tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.9 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.709+00:00 INFO llmgateway.request request_id=gw_ff6faf17b05a4bdb936645c293398860 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.710+00:00 INFO llmgateway.request request_id=gw_17d98fb2da2c45ec87670a1cbcfc20c7 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.1 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.734+00:00 INFO llmgateway.request request_id=gw_0746ee1b6a184d1cb0af64fbab3de346 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.2 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.735+00:00 INFO llmgateway.request request_id=gw_7b33f4caf7ef4533beebca1ded8882b2 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.5 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.759+00:00 INFO llmgateway.request request_id=gw_35fbb7f42b854dc4b1b8611e74c82170 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.760+00:00 INFO llmgateway.request request_id=gw_34bedf6bf26c48abb6e9453946a96163 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.784+00:00 INFO llmgateway.request request_id=gw_993e3d05a5d14c71a45e7102225ac3b6 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.2 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.784+00:00 INFO llmgateway.request request_id=gw_e65612f535b9462ab5a7d360275f8fda tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.4 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.811+00:00 INFO llmgateway.request request_id=gw_a19b31e4d50a42549d91752cc315b542 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=25.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.814+00:00 INFO llmgateway.request request_id=gw_5746ee71d0d24b54937d14da733e42cb tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=26.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.844+00:00 INFO llmgateway.request request_id=gw_154f7bf5275141479906df679f5bacd1 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=27.3 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.844+00:00 INFO llmgateway.request request_id=gw_e16725a41b7a46dcab94c9b0a807726f tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=25.3 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.868+00:00 INFO llmgateway.request request_id=gw_23a7e6b7f40b418e866954a9147715c6 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.2 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.869+00:00 INFO llmgateway.request request_id=gw_3ab6365c94c84226a75cbabe6bbad67e tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.1 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.893+00:00 INFO llmgateway.request request_id=gw_3c9ab7a9a08b40c0b711af52586c164e tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.894+00:00 INFO llmgateway.request request_id=gw_06c4aaf7a0944376b3d291b3023ef51d tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.9 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.917+00:00 INFO llmgateway.request request_id=gw_685be294a202477b87a8c66c9c38d5bc tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.918+00:00 INFO llmgateway.request request_id=gw_bad379a0c66843db9d8d7c471d75b6d0 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.4 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.943+00:00 INFO llmgateway.request request_id=gw_e2ec6929a2874bd0adf4530cc98809ef tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.943+00:00 INFO llmgateway.request request_id=gw_22a17791884e47b59f911c534af872d5 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.7 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.967+00:00 INFO llmgateway.request request_id=gw_653510c17ec14c74a8af81f9ff43781b tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.968+00:00 INFO llmgateway.request request_id=gw_6d52cb28e0fb495b959af9fd1d7ff52a tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.992+00:00 INFO llmgateway.request request_id=gw_52443460de544951855b9224a31d37c5 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:24.992+00:00 INFO llmgateway.request request_id=gw_b590097169a848ab94879d07b719d149 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.016+00:00 INFO llmgateway.request request_id=gw_fb7dcb6f12ac44c9b360ad98c16546bc tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.017+00:00 INFO llmgateway.request request_id=gw_62fbe7f3d6ba429f8b7091d4719647fa tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.041+00:00 INFO llmgateway.request request_id=gw_9a812be7c71f4903bea9d16a14a8b262 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.042+00:00 INFO llmgateway.request request_id=gw_1e9da1e2628b4ed5acf86d8133377520 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.5 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.066+00:00 INFO llmgateway.request request_id=gw_5b6a6b03f63c4583b56f95f7e35ef66c tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.5 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.067+00:00 INFO llmgateway.request request_id=gw_a184aa4735a94ac1a768d44043df9893 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.091+00:00 INFO llmgateway.request request_id=gw_0c6ead5d026d49479adca3870554cd34 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.0 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.092+00:00 INFO llmgateway.request request_id=gw_2e864a7ab3f94eb580b631fe76dd42fb tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.116+00:00 INFO llmgateway.request request_id=gw_d3d68bf4f2b64e6cb68d124dee2034a8 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.2 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.117+00:00 INFO llmgateway.request request_id=gw_e6d43f0163f24fd1b333807f20102a81 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.1 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.141+00:00 INFO llmgateway.request request_id=gw_7d01d84a26e64d0fa8c88ebbab10c9b8 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.142+00:00 INFO llmgateway.request request_id=gw_6672e4efb23441228e28ce29323dfb52 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.166+00:00 INFO llmgateway.request request_id=gw_df9c8adf54344f02963fe85dc9696007 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.8 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.167+00:00 INFO llmgateway.request request_id=gw_151539325af44375a74417d98beaeb4b tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.1 provider_model='mock-a'
+INFO:     127.0.0.1:48718 - "GET /healthz HTTP/1.1" 200 OK
+2026-11-27T03:10:25.174+00:00 INFO llmgateway.request request_id=gw_791c11bea18f4c22a77203762a356b2d tenant=- key_id=- provider=- model=- status=200 latency_ms=0.6 provider_model=-
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.191+00:00 INFO llmgateway.request request_id=gw_d23fac0db7104f44adb8527d4d996bff tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.5 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.192+00:00 INFO llmgateway.request request_id=gw_7da039a7dbbb46e587a8187d84eb2876 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.4 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.216+00:00 INFO llmgateway.request request_id=gw_93d72bccf1154f938236d791722447d7 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.217+00:00 INFO llmgateway.request request_id=gw_ee21c983a3bf4b30abeee7ee77b6cb12 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.243+00:00 INFO llmgateway.request request_id=gw_288ba5cba76c45ea9084b37959fae768 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=25.0 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.245+00:00 INFO llmgateway.request request_id=gw_befb806ce9294d1a8552f20346d0dc46 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=26.5 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.276+00:00 INFO llmgateway.request request_id=gw_3273235a0ce847b7981a18edd02c9717 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=28.3 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.280+00:00 INFO llmgateway.request request_id=gw_85e4eb8fa93b44d4b47f65ba3ec87d1c tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=29.9 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.310+00:00 INFO llmgateway.request request_id=gw_a5fcdbd1877448ac8ff0f190deb7dba4 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=29.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.311+00:00 INFO llmgateway.request request_id=gw_39deb31a53604ad983c477ab7f83863b tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=26.1 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.334+00:00 INFO llmgateway.request request_id=gw_b796368e9f99448e8c0f063c2cf65c86 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.335+00:00 INFO llmgateway.request request_id=gw_dae44a736934447d844196eab00c4715 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.2 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.359+00:00 INFO llmgateway.request request_id=gw_d962ec9c292e40a3abae59802b84bef1 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.4 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.360+00:00 INFO llmgateway.request request_id=gw_6e973b1df65140028a1d9321204c5312 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.383+00:00 INFO llmgateway.request request_id=gw_09f95584fd7b4283ab391f2d1ea51498 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.4 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.384+00:00 INFO llmgateway.request request_id=gw_03b43a79312042aabba014823a5f4a47 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.2 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.407+00:00 INFO llmgateway.request request_id=gw_2c2da5651f7c46cd9b9d903208f05569 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.408+00:00 INFO llmgateway.request request_id=gw_1be0d71b57af47dc9dbd07ebed66b807 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.431+00:00 INFO llmgateway.request request_id=gw_42aa5410cbab49b6a7f2f123ecd3f8cf tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.2 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.432+00:00 INFO llmgateway.request request_id=gw_2fd1f105c0e5404c88ee73ddec1706e8 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.5 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.455+00:00 INFO llmgateway.request request_id=gw_9e3bbe08b3774090a39b294c953f893e tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.457+00:00 INFO llmgateway.request request_id=gw_56a93bd8fa1445d18ada231db6b4e494 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.481+00:00 INFO llmgateway.request request_id=gw_2bc64521874a436bb3dd554eb4f6747b tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.482+00:00 INFO llmgateway.request request_id=gw_2352b5c1e9ab48808fc999f51dafb1cb tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.1 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.508+00:00 INFO llmgateway.request request_id=gw_7494e6a29fa14557875598f6282809fe tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.3 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.510+00:00 INFO llmgateway.request request_id=gw_0bbc4ca2c7b64ed2827e6c243006de39 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=26.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.539+00:00 INFO llmgateway.request request_id=gw_72376b4d7cbe442aa227b1bccde89ed9 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=25.8 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.543+00:00 INFO llmgateway.request request_id=gw_5e3179c06121462b982ee911c5f80991 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=26.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.578+00:00 INFO llmgateway.request request_id=gw_494c39e2f01442329dca7af35558b28d tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=33.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.591+00:00 INFO llmgateway.request request_id=gw_252c108caa644870a476cda4fad34299 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.603+00:00 INFO llmgateway.request request_id=gw_c8952721b38046bf9ed151a1fa03af9e tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.615+00:00 INFO llmgateway.request request_id=gw_8df01a0bfba04ce8bf733dfe7bf2583c tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.3 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.627+00:00 INFO llmgateway.request request_id=gw_4c3ab28cf58744bcb69de40a7472ce6f tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.2 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.639+00:00 INFO llmgateway.request request_id=gw_468c0168f6df425abc1631a629ce1232 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.5 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.652+00:00 INFO llmgateway.request request_id=gw_0499d5a157f44b539f0980a3998aebb2 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.663+00:00 INFO llmgateway.request request_id=gw_68f388e51c4545c489e2d68981b00195 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.4 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.676+00:00 INFO llmgateway.request request_id=gw_c1b2ae76f3fa4a6ea724dab4f332a05d tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.2 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.686+00:00 INFO llmgateway.request request_id=gw_930ab198593a4892a7ef7f591e64a74f tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=21.9 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.701+00:00 INFO llmgateway.request request_id=gw_e3caeb8951064b3b8b61c0b3aa14ac75 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.5 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.710+00:00 INFO llmgateway.request request_id=gw_e18e325520e44e749df52a043dba65b7 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=21.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.724+00:00 INFO llmgateway.request request_id=gw_cc56c78e9ed4401da329ae8306d1c03d tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=21.9 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.734+00:00 INFO llmgateway.request request_id=gw_73e56e55f7984135b29cf0e675a158f2 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.4 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.748+00:00 INFO llmgateway.request request_id=gw_324816ad0f20469c9415770fe3a33bb0 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=21.9 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.757+00:00 INFO llmgateway.request request_id=gw_e7814c5b5d45407488ad1300710fcb60 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=21.7 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.772+00:00 INFO llmgateway.request request_id=gw_b6b107a02d8e4438ade61eba0b56580b tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.9 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.782+00:00 INFO llmgateway.request request_id=gw_53ead77efb184e10833dea42820b560a tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.796+00:00 INFO llmgateway.request request_id=gw_d5edf7e2439f40ddac7da08165f9aa32 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.805+00:00 INFO llmgateway.request request_id=gw_b94b8e58e1794ec2b63d58b9cde43c4a tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=21.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.820+00:00 INFO llmgateway.request request_id=gw_7ecae312b6b24a09b050474955be24bb tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.829+00:00 INFO llmgateway.request request_id=gw_ef847c7a261d45aeacd6ce546c512b8d tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=21.9 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.845+00:00 INFO llmgateway.request request_id=gw_a20eaf7004014ba68e121a57f1de058e tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.0 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.853+00:00 INFO llmgateway.request request_id=gw_7a5109a505314b8ba4705af54d349342 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.1 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.868+00:00 INFO llmgateway.request request_id=gw_1cff816d1f484248bc4e72e8aa9b4c92 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.876+00:00 INFO llmgateway.request request_id=gw_1739caea29ad419dad34ed64d5f5808d tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=21.9 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.892+00:00 INFO llmgateway.request request_id=gw_0aa861561efe4e6eab344b6e5cf28b29 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.3 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.900+00:00 INFO llmgateway.request request_id=gw_556bcf97a686466abdb4da52f1ef55a7 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.916+00:00 INFO llmgateway.request request_id=gw_a9f6e545123645e597955bc598572161 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=21.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.924+00:00 INFO llmgateway.request request_id=gw_f3f6d2a1abb44cfaa4b432f3db4ddf70 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.3 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.939+00:00 INFO llmgateway.request request_id=gw_57ac98377eff462696a40afd034c3256 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=21.9 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.947+00:00 INFO llmgateway.request request_id=gw_79e61921f7bc411bb2912b30763c85e0 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.2 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.964+00:00 INFO llmgateway.request request_id=gw_8a19c722955844cf84764e799c3ebf13 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.4 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.971+00:00 INFO llmgateway.request request_id=gw_469022410ea0433c96fac71794ae1fdb tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.2 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.987+00:00 INFO llmgateway.request request_id=gw_a1d96fd0a0234bac8f7d28c76d5ef625 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.4 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:25.995+00:00 INFO llmgateway.request request_id=gw_64bb513810334c5d81309b76473e3870 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.011+00:00 INFO llmgateway.request request_id=gw_535e447d2f9e4de5a75d40ada4b9bb74 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.5 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.019+00:00 INFO llmgateway.request request_id=gw_13ace916f5404724a34ae86bd205bb05 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.035+00:00 INFO llmgateway.request request_id=gw_7bc8b7c532074fb98733b53dc2d01543 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.3 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.043+00:00 INFO llmgateway.request request_id=gw_d0beb8ade684468b9e005639e524b213 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.1 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.059+00:00 INFO llmgateway.request request_id=gw_0617db6662be4329b789771626ddcd0e tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.5 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.067+00:00 INFO llmgateway.request request_id=gw_f76f1ecfcb074a6cbc50eaad53142696 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.5 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.084+00:00 INFO llmgateway.request request_id=gw_1f15d0a09c184569ab3a5c5ec688e9d7 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.091+00:00 INFO llmgateway.request request_id=gw_2e39e114e2d341649e1324d77f0dc020 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.2 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.109+00:00 INFO llmgateway.request request_id=gw_975ad255d789449b86090a0285b0d679 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.9 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.115+00:00 INFO llmgateway.request request_id=gw_ec1d246d191a4482ab63677ef89a0a7d tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.5 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.133+00:00 INFO llmgateway.request request_id=gw_07efbed6405e4befbc9ff06ea84fcacf tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.139+00:00 INFO llmgateway.request request_id=gw_dd19fc6c59294518bddb146899395b72 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.1 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.157+00:00 INFO llmgateway.request request_id=gw_166dda67197e45e9922e0787f13844f5 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.162+00:00 INFO llmgateway.request request_id=gw_d0dfb0bfa3ae43f48e8924a9a0b2c2a7 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=21.9 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.181+00:00 INFO llmgateway.request request_id=gw_a2fa1901332c420094a88cd290cd9205 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.0 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.186+00:00 INFO llmgateway.request request_id=gw_0a68120301a94a29abc1e51fe6a289a0 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.1 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.205+00:00 INFO llmgateway.request request_id=gw_ba28539fb6e2476da0c8f255dfa15f67 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.0 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.211+00:00 INFO llmgateway.request request_id=gw_ba0a284241ef4be58005dc698e66520f tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.228+00:00 INFO llmgateway.request request_id=gw_e2607650ec8a4634b8eb3b901ab7635c tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=21.8 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.234+00:00 INFO llmgateway.request request_id=gw_c55f0964187c46b38e1d88c005ada48f tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=21.7 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.252+00:00 INFO llmgateway.request request_id=gw_fce4b047cf244d198c22222ec7c63dee tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.257+00:00 INFO llmgateway.request request_id=gw_3044829f2f0c4d5497b77ece6cbbd2b2 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.276+00:00 INFO llmgateway.request request_id=gw_bc6f02d7e6d1475fbad5f4936c633b1a tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.2 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.281+00:00 INFO llmgateway.request request_id=gw_5c936d1db2394a748806559ccd8c964d tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.3 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.299+00:00 INFO llmgateway.request request_id=gw_cb9b61de17874ba381ff2a172b9b6e4f tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=21.9 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.304+00:00 INFO llmgateway.request request_id=gw_68aabb5adaec4e108190e4d121705db2 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=21.7 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.324+00:00 INFO llmgateway.request request_id=gw_dbf5492aa4324fb6afea83068e5846c8 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.328+00:00 INFO llmgateway.request request_id=gw_990627093fb543f7b3a674cea28c2186 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.348+00:00 INFO llmgateway.request request_id=gw_b78dfb50e2f24535a18bcd38c77c8ef1 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.351+00:00 INFO llmgateway.request request_id=gw_d9fa079940484e3a8be373627a9d5947 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.2 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.372+00:00 INFO llmgateway.request request_id=gw_2b98e0df20764b5c9ed76b3950ad162a tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.5 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.375+00:00 INFO llmgateway.request request_id=gw_2d87274cfe7b451fb5f9b961bad07973 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=21.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.398+00:00 INFO llmgateway.request request_id=gw_06ddb118473e4803a7e160deeab80d37 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.402+00:00 INFO llmgateway.request request_id=gw_0597d2887a16470ea5cf29090a154ba7 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=25.3 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.431+00:00 INFO llmgateway.request request_id=gw_8d96c0232b63485c90c65a98a249bb7f tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=26.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.432+00:00 INFO llmgateway.request request_id=gw_9d58bbd7b666485980de38c7caf662e7 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=25.5 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.455+00:00 INFO llmgateway.request request_id=gw_9793871cc0494062bd9f4439f75434d9 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.9 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.457+00:00 INFO llmgateway.request request_id=gw_47ddedb1553748438707d37e5e50fdf7 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.480+00:00 INFO llmgateway.request request_id=gw_0b230f3d033c4c85bc4e4837e4852468 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.481+00:00 INFO llmgateway.request request_id=gw_be598f9672504f0990ca1eae8fca1e46 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.505+00:00 INFO llmgateway.request request_id=gw_9a54bcf6eac0410e9b5d7f45a6d30610 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.2 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.506+00:00 INFO llmgateway.request request_id=gw_4c0d6278165f40c6b8d8cc9819d2738d tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.9 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.529+00:00 INFO llmgateway.request request_id=gw_5931992af8114f45b8bba989c7de4d70 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.530+00:00 INFO llmgateway.request request_id=gw_cdfac6fa47fc46f7953e59d833473ce6 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.554+00:00 INFO llmgateway.request request_id=gw_0a95b845cd8f4433a148b0096df6906e tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.554+00:00 INFO llmgateway.request request_id=gw_00ea29193e8f40239018b1d647b2c95c tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.578+00:00 INFO llmgateway.request request_id=gw_0592c212ff1041d29597ee5d7c764224 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.2 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.579+00:00 INFO llmgateway.request request_id=gw_29a1ff80f0db468fbb02c7146c82cd9a tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=21.9 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.602+00:00 INFO llmgateway.request request_id=gw_d64d071dfb1844e7bc2d99267b5a567d tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.5 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.602+00:00 INFO llmgateway.request request_id=gw_53b3912b7b534e56ae8b46e3bff5d0ff tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=21.9 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.625+00:00 INFO llmgateway.request request_id=gw_66ef66acb783440cb4c6edd92a238f20 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.0 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.626+00:00 INFO llmgateway.request request_id=gw_0101162557614f85a5d36c015a50345d tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.1 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.649+00:00 INFO llmgateway.request request_id=gw_b16822e1c66f4c5b817ce365f7aeaa79 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.3 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.651+00:00 INFO llmgateway.request request_id=gw_5f3b29963e204071bb09dcb943c5f497 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.674+00:00 INFO llmgateway.request request_id=gw_535edbd7c4714a618affd957aacbcf0f tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.675+00:00 INFO llmgateway.request request_id=gw_9d36c5e81f9f4341b9dd0b67e48d2c94 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.9 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.699+00:00 INFO llmgateway.request request_id=gw_3fe2df7d0c2d4579b264659ead8c9db3 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.9 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.699+00:00 INFO llmgateway.request request_id=gw_18a91b10ecae44c196f02954734e7d46 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.723+00:00 INFO llmgateway.request request_id=gw_28c0a7621f5e4c6db70c642ae5e63473 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.2 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.724+00:00 INFO llmgateway.request request_id=gw_e79d76de35e44ec2a4a3d5eca682fabe tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.2 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.747+00:00 INFO llmgateway.request request_id=gw_0cff06f9d2dd4eb49c78b922adceba37 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.9 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.748+00:00 INFO llmgateway.request request_id=gw_6bae1028454f491c8f42275d169e70c3 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.773+00:00 INFO llmgateway.request request_id=gw_5255cd3631e2471b9d970bb40ff043a8 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.773+00:00 INFO llmgateway.request request_id=gw_48843090feff4fb59987838e7768d623 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.798+00:00 INFO llmgateway.request request_id=gw_88529a3868184461aa79ab29ad30a13d tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.799+00:00 INFO llmgateway.request request_id=gw_75c5e8942c724643bba416b5f193490e tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.1 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.824+00:00 INFO llmgateway.request request_id=gw_47dcf1dc9cb246c4b5a34f564c20407f tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.5 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.824+00:00 INFO llmgateway.request request_id=gw_e9223120187248dfb769e4689dd49743 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.848+00:00 INFO llmgateway.request request_id=gw_8ded754388084cc283eb11987743ee3f tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.4 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.849+00:00 INFO llmgateway.request request_id=gw_d5eb67ddb1964dee9b6760c22f70ff94 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.5 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.872+00:00 INFO llmgateway.request request_id=gw_7885f99d48d94155ab9c6e7af07a59e5 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.873+00:00 INFO llmgateway.request request_id=gw_04db94cf45034009a50cde03fb3684a5 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.896+00:00 INFO llmgateway.request request_id=gw_e13b517073bb4f19b6873eee5314110c tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.897+00:00 INFO llmgateway.request request_id=gw_297db42d89cd48b5b7bc28338638a427 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.9 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.921+00:00 INFO llmgateway.request request_id=gw_2d013861b56148b69d45516b851e9b76 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.9 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.922+00:00 INFO llmgateway.request request_id=gw_a10197499bdc4a03b1caa5e14727c869 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.5 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.945+00:00 INFO llmgateway.request request_id=gw_4a3ee8e9a3ea49ebaa77a435311949c6 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.3 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.946+00:00 INFO llmgateway.request request_id=gw_413e01b3f3144366b9217e16b4885824 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.3 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.970+00:00 INFO llmgateway.request request_id=gw_bfd00f7661ce446c9c846a59b082db17 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.971+00:00 INFO llmgateway.request request_id=gw_1506e4d7dbea43aaa5717b7339ee64b0 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.9 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.995+00:00 INFO llmgateway.request request_id=gw_27cd0e54c8ef4e9fbe3213d7726130b2 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:26.996+00:00 INFO llmgateway.request request_id=gw_e65dadd3e0934669baf33153b51562b3 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.8 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.021+00:00 INFO llmgateway.request request_id=gw_2717101e77974d6eb37d8ebd4bb969cb tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.5 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.021+00:00 INFO llmgateway.request request_id=gw_a269f0d169874507a5cb00e18832d7db tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.047+00:00 INFO llmgateway.request request_id=gw_b7b2396d6bbc46358a306a1c4b862f67 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.051+00:00 INFO llmgateway.request request_id=gw_f05c41a4d953452e816c7ea9f5a81310 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=27.3 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.078+00:00 INFO llmgateway.request request_id=gw_f57041903ed54f04a840e4c183fad522 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=25.3 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.080+00:00 INFO llmgateway.request request_id=gw_99ccd971da38458fbfd7e204212b6e1f tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=25.1 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.104+00:00 INFO llmgateway.request request_id=gw_aebb440a1fa84379834c8eb8551cd236 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.105+00:00 INFO llmgateway.request request_id=gw_2dce1e9859d941199963efde1899861e tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.3 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.130+00:00 INFO llmgateway.request request_id=gw_4cf69d7ca28b4d5ca1787621f690730e tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.6 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.133+00:00 INFO llmgateway.request request_id=gw_69c77c90a6704f96bcb1b72eaf819042 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=26.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.161+00:00 INFO llmgateway.request request_id=gw_f2a719aa5fcd4949b5ad2ceee844143c tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=25.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.162+00:00 INFO llmgateway.request request_id=gw_8a3d4c504db34055a453ddf5a05ee93b tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.3 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.185+00:00 INFO llmgateway.request request_id=gw_67efde8647e9452b9c2d96ca07512900 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.3 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.186+00:00 INFO llmgateway.request request_id=gw_15301bcce6574e87b9a2f022c516f053 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.3 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.210+00:00 INFO llmgateway.request request_id=gw_ae530c4265e84d3abe1e373e7b938666 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.0 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.211+00:00 INFO llmgateway.request request_id=gw_b0c6707cbed44d90a29eaae5b1b47a1a tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.234+00:00 INFO llmgateway.request request_id=gw_8bb39a6ec81446b7932dd811ad965eff tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.235+00:00 INFO llmgateway.request request_id=gw_1558a5bd837d4ed6b4697ff2672b4f43 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.259+00:00 INFO llmgateway.request request_id=gw_4a4b7776763942d1923950b8f8704b40 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.0 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.260+00:00 INFO llmgateway.request request_id=gw_c90cf8961832408eb708a9d09e48c434 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.285+00:00 INFO llmgateway.request request_id=gw_e28eb4bdbad04d72a47229c67d1e0717 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.9 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.289+00:00 INFO llmgateway.request request_id=gw_1a73bc58a99947ebae41cfde66e18ea5 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=26.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.316+00:00 INFO llmgateway.request request_id=gw_692577884cee4252b4613057ecfbbdb2 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.8 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.319+00:00 INFO llmgateway.request request_id=gw_d9edd5cea8a84e6f96323dab587350ce tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=25.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.341+00:00 INFO llmgateway.request request_id=gw_af66948e481f462d984c8ae3e622c0ce tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.0 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.342+00:00 INFO llmgateway.request request_id=gw_cdc1bf4a00624f1491ac5d388118b312 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=21.4 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.365+00:00 INFO llmgateway.request request_id=gw_7b79c53475d8474287f150a61806a710 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.367+00:00 INFO llmgateway.request request_id=gw_f2c36ccfccbb49708d7fc22bbcc7ea04 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.390+00:00 INFO llmgateway.request request_id=gw_bd0f0ec9cc474140a59ad898c084a0a1 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.391+00:00 INFO llmgateway.request request_id=gw_d447e7df016545a2832126590b60d335 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.3 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.415+00:00 INFO llmgateway.request request_id=gw_30163ffffc8e4fbead1a5bcf680c6f7a tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.1 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.415+00:00 INFO llmgateway.request request_id=gw_ef9b61cdc2e34cce918f159e69f2e583 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=23.0 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.439+00:00 INFO llmgateway.request request_id=gw_bb3141aa146844a48f02254f5a1f556b tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.440+00:00 INFO llmgateway.request request_id=gw_9bc18ccab6bf4f5e9e1333074d2b3597 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.4 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.463+00:00 INFO llmgateway.request request_id=gw_9f83f25998fb415fa30797bdad251340 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.8 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.464+00:00 INFO llmgateway.request request_id=gw_29d09be64a5c4d6bb5c2ce1784c16647 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.6 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.488+00:00 INFO llmgateway.request request_id=gw_9ce0304e73b94c478dd027af8af939b8 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.7 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.488+00:00 INFO llmgateway.request request_id=gw_d7d214f4edf04dca8ed1aaaf4231a9e3 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=22.2 provider_model='mock-a'
+INFO:     172.21.0.7:57608 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.513+00:00 INFO llmgateway.request request_id=gw_a9ba323f3a674bc895428ca8d41cc388 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.2 provider_model='mock-a'
+INFO:     172.21.0.7:57600 - "POST /v1/chat HTTP/1.1" 200 OK
+2026-11-27T03:10:27.514+00:00 INFO llmgateway.request request_id=gw_6b2a45476b3247b68e2a5637fcc83972 tenant=smoke-m1-metrics-gateway-r1-031012 key_id=f0898b3d025c0ef4 provider=mock-steady model='steady' status=200 latency_ms=24.1 provider_model='mock-a'
+INFO:     127.0.0.1:43052 - "GET /healthz HTTP/1.1" 200 OK
+2026-11-27T03:10:30.617+00:00 INFO llmgateway.request request_id=gw_c23a1a7d397545a8a7ebca70482e2b91 tenant=- key_id=- provider=- model=- status=200 latency_ms=3.6 provider_model=-

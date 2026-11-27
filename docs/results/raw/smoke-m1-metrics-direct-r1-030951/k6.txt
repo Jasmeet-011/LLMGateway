@@ -1,0 +1,23 @@
+{"level":"warning","msg":"\"cli\" level configuration overrode scenarios configuration entirely","time":"2026-11-27T03:10:00Z"}
+
+
+  █ TOTAL RESULTS 
+
+    HTTP
+    http_req_duration..............: avg=22.1ms min=20.71ms med=21.84ms max=26.07ms p(50)=21.84ms p(95)=24ms    p(99)=25.17ms
+      { expected_response:true }...: avg=22.1ms min=20.71ms med=21.84ms max=26.07ms p(50)=21.84ms p(95)=24ms    p(99)=25.17ms
+    http_req_failed................: 0.00%  0 out of 424
+    http_reqs......................: 424    84.562348/s
+
+    EXECUTION
+    iteration_duration.............: avg=23.6ms min=22ms    med=23.07ms max=31.5ms  p(50)=23.07ms p(95)=27.69ms p(99)=29.94ms
+    iterations.....................: 424    84.562348/s
+    vus............................: 2      min=2        max=2
+    vus_max........................: 2      min=2        max=2
+
+    NETWORK
+    data_received..................: 101 kB 20 kB/s
+    data_sent......................: 104 kB 21 kB/s
+
+
+

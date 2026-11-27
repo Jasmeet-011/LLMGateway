@@ -1,0 +1,36 @@
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+2026-11-27T03:11:18.816+00:00 INFO llmgateway.ratelimit ratelimit_warm opened=50 of=50
+2026-11-27T03:11:18.947+00:00 INFO llmgateway.cache cache_warm opened=50 of=50
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:44746 - "GET /healthz HTTP/1.1" 200 OK
+2026-11-27T03:11:21.802+00:00 INFO llmgateway.request request_id=gw_1851463f8bf94ba28a53b9230bade925 tenant=- key_id=- provider=- model=- status=200 latency_ms=1.5 provider_model=-
+INFO:     127.0.0.1:54900 - "GET /healthz HTTP/1.1" 200 OK
+2026-11-27T03:11:27.129+00:00 INFO llmgateway.request request_id=gw_d9a94f2364e54d9281fc0d2264e95760 tenant=- key_id=- provider=- model=- status=200 latency_ms=0.9 provider_model=-
+INFO:     127.0.0.1:54908 - "GET /healthz HTTP/1.1" 200 OK
+2026-11-27T03:11:32.458+00:00 INFO llmgateway.request request_id=gw_9ade6721e9134cec90cdd09751afa0bf tenant=- key_id=- provider=- model=- status=200 latency_ms=0.5 provider_model=-
+INFO:     127.0.0.1:60512 - "GET /healthz HTTP/1.1" 200 OK
+2026-11-27T03:11:37.790+00:00 INFO llmgateway.request request_id=gw_56c3a9d2c1014b49940a3c437d377355 tenant=- key_id=- provider=- model=- status=200 latency_ms=0.5 provider_model=-
+INFO:     127.0.0.1:60544 - "GET /healthz HTTP/1.1" 200 OK
+2026-11-27T03:11:43.115+00:00 INFO llmgateway.request request_id=gw_70dbc6a663e44a2a9a3c0bf8698c56ba tenant=- key_id=- provider=- model=- status=200 latency_ms=0.6 provider_model=-
+INFO:     127.0.0.1:45918 - "GET /healthz HTTP/1.1" 200 OK
+2026-11-27T03:11:48.431+00:00 INFO llmgateway.request request_id=gw_74ffc011c6234dc4b91ff3561eabc52d tenant=- key_id=- provider=- model=- status=200 latency_ms=0.5 provider_model=-
+INFO:     127.0.0.1:45934 - "GET /healthz HTTP/1.1" 200 OK
+2026-11-27T03:11:53.805+00:00 INFO llmgateway.request request_id=gw_92189e7c21cb4f12a3127112dd6017b1 tenant=- key_id=- provider=- model=- status=200 latency_ms=0.5 provider_model=-
+INFO:     127.0.0.1:42446 - "GET /healthz HTTP/1.1" 200 OK
+2026-11-27T03:11:59.160+00:00 INFO llmgateway.request request_id=gw_67bbef2a387c489b96270dc95825b8ec tenant=- key_id=- provider=- model=- status=200 latency_ms=0.7 provider_model=-
+INFO:     127.0.0.1:42460 - "GET /healthz HTTP/1.1" 200 OK
+2026-11-27T03:12:04.543+00:00 INFO llmgateway.request request_id=gw_5bfbc8ef2cc5403b83ed287673dc0f27 tenant=- key_id=- provider=- model=- status=200 latency_ms=1.0 provider_model=-
+INFO:     127.0.0.1:54114 - "GET /healthz HTTP/1.1" 200 OK
+2026-11-27T03:12:09.871+00:00 INFO llmgateway.request request_id=gw_fa87a92bb235495190b8a81fc2f97ad3 tenant=- key_id=- provider=- model=- status=200 latency_ms=0.6 provider_model=-
+INFO:     127.0.0.1:54140 - "GET /healthz HTTP/1.1" 200 OK
+2026-11-27T03:12:15.192+00:00 INFO llmgateway.request request_id=gw_9b8d13d6035d4a1c99795e11a97be8c2 tenant=- key_id=- provider=- model=- status=200 latency_ms=0.5 provider_model=-
+INFO:     127.0.0.1:41668 - "GET /healthz HTTP/1.1" 200 OK
+2026-11-27T03:12:20.561+00:00 INFO llmgateway.request request_id=gw_43fc0e8dfba745d58147f38d856cdf37 tenant=- key_id=- provider=- model=- status=200 latency_ms=0.7 provider_model=-
+INFO:     127.0.0.1:41680 - "GET /healthz HTTP/1.1" 200 OK
+2026-11-27T03:12:25.876+00:00 INFO llmgateway.request request_id=gw_e4eebeaf78914c95ad68b955981a8ab0 tenant=- key_id=- provider=- model=- status=200 latency_ms=0.6 provider_model=-
+INFO:     127.0.0.1:49934 - "GET /healthz HTTP/1.1" 200 OK
+2026-11-27T03:12:31.241+00:00 INFO llmgateway.request request_id=gw_6f100bda530645ecbd220e78edb23a97 tenant=- key_id=- provider=- model=- status=200 latency_ms=0.5 provider_model=-
+INFO:     127.0.0.1:49960 - "GET /healthz HTTP/1.1" 200 OK
+2026-11-27T03:12:36.547+00:00 INFO llmgateway.request request_id=gw_505569026e5a4b78b3dff728a3c4bb1e tenant=- key_id=- provider=- model=- status=200 latency_ms=0.5 provider_model=-
