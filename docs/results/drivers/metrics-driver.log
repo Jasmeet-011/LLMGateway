@@ -1,0 +1,142 @@
+start m1-metrics-direct-r1 03:11:13
+ Container llmgateway-api-1  Recreate
+ Container llmgateway-direct-mock-1  Recreate
+ Container llmgateway-direct-mock-1  Recreated
+ Container llmgateway-api-1  Recreated
+ Container llmgateway-api-1  Starting
+ Container llmgateway-direct-mock-1  Starting
+ Container llmgateway-api-1  Started
+ Container llmgateway-direct-mock-1  Started
+ Container llmgateway-direct-mock-1  Waiting
+ Container llmgateway-api-1  Waiting
+ Container llmgateway-direct-mock-1  Healthy
+ Container llmgateway-api-1  Healthy
+done: docs\results\raw\m1-metrics-direct-r1
+done m1-metrics-direct-r1 03:12:38
+start m1-metrics-gateway-r1 03:12:38
+ Container llmgateway-api-1  Recreate
+ Container llmgateway-direct-mock-1  Recreate
+ Container llmgateway-direct-mock-1  Recreated
+ Container llmgateway-api-1  Recreated
+ Container llmgateway-direct-mock-1  Starting
+ Container llmgateway-api-1  Starting
+ Container llmgateway-direct-mock-1  Started
+ Container llmgateway-api-1  Started
+ Container llmgateway-api-1  Waiting
+ Container llmgateway-direct-mock-1  Waiting
+ Container llmgateway-direct-mock-1  Healthy
+ Container llmgateway-api-1  Healthy
+created key_id=c0f235f7bb5cdad0 tenant=m1-metrics-gateway-r1; the key above is shown once and is not stored
+done: docs\results\raw\m1-metrics-gateway-r1
+done m1-metrics-gateway-r1 03:14:04
+start m1-metrics-nokeycache-r1 03:14:04
+ Container llmgateway-direct-mock-1  Recreate
+ Container llmgateway-api-1  Recreate
+ Container llmgateway-direct-mock-1  Recreated
+ Container llmgateway-api-1  Recreated
+ Container llmgateway-api-1  Starting
+ Container llmgateway-direct-mock-1  Starting
+ Container llmgateway-direct-mock-1  Started
+ Container llmgateway-api-1  Started
+ Container llmgateway-direct-mock-1  Waiting
+ Container llmgateway-api-1  Waiting
+ Container llmgateway-api-1  Healthy
+ Container llmgateway-direct-mock-1  Healthy
+created key_id=a145f777648f006b tenant=m1-metrics-nokeycache-r1; the key above is shown once and is not stored
+done: docs\results\raw\m1-metrics-nokeycache-r1
+done m1-metrics-nokeycache-r1 03:15:31
+start m1-metrics-direct-r2 03:15:31
+ Container llmgateway-direct-mock-1  Recreate
+ Container llmgateway-api-1  Recreate
+ Container llmgateway-direct-mock-1  Recreated
+ Container llmgateway-api-1  Recreated
+ Container llmgateway-direct-mock-1  Starting
+ Container llmgateway-api-1  Starting
+ Container llmgateway-direct-mock-1  Started
+ Container llmgateway-api-1  Started
+ Container llmgateway-direct-mock-1  Waiting
+ Container llmgateway-api-1  Waiting
+ Container llmgateway-api-1  Healthy
+ Container llmgateway-direct-mock-1  Healthy
+done: docs\results\raw\m1-metrics-direct-r2
+done m1-metrics-direct-r2 03:16:56
+start m1-metrics-gateway-r2 03:16:56
+ Container llmgateway-api-1  Recreate
+ Container llmgateway-direct-mock-1  Recreate
+ Container llmgateway-direct-mock-1  Recreated
+ Container llmgateway-api-1  Recreated
+ Container llmgateway-direct-mock-1  Starting
+ Container llmgateway-api-1  Starting
+ Container llmgateway-direct-mock-1  Started
+ Container llmgateway-api-1  Started
+ Container llmgateway-api-1  Waiting
+ Container llmgateway-direct-mock-1  Waiting
+ Container llmgateway-direct-mock-1  Healthy
+ Container llmgateway-api-1  Healthy
+created key_id=7db19968cb49cb35 tenant=m1-metrics-gateway-r2; the key above is shown once and is not stored
+done: docs\results\raw\m1-metrics-gateway-r2
+done m1-metrics-gateway-r2 03:18:22
+start m1-metrics-nokeycache-r2 03:18:22
+ Container llmgateway-direct-mock-1  Recreate
+ Container llmgateway-api-1  Recreate
+ Container llmgateway-direct-mock-1  Recreated
+ Container llmgateway-api-1  Recreated
+ Container llmgateway-direct-mock-1  Starting
+ Container llmgateway-api-1  Starting
+ Container llmgateway-direct-mock-1  Started
+ Container llmgateway-api-1  Started
+ Container llmgateway-api-1  Waiting
+ Container llmgateway-direct-mock-1  Waiting
+ Container llmgateway-api-1  Healthy
+ Container llmgateway-direct-mock-1  Healthy
+created key_id=316c572e513712b7 tenant=m1-metrics-nokeycache-r2; the key above is shown once and is not stored
+done: docs\results\raw\m1-metrics-nokeycache-r2
+done m1-metrics-nokeycache-r2 03:19:48
+start m1-metrics-direct-r3 03:19:48
+ Container llmgateway-api-1  Recreate
+ Container llmgateway-direct-mock-1  Recreate
+ Container llmgateway-direct-mock-1  Recreated
+ Container llmgateway-api-1  Recreated
+ Container llmgateway-direct-mock-1  Starting
+ Container llmgateway-api-1  Starting
+ Container llmgateway-direct-mock-1  Started
+ Container llmgateway-api-1  Started
+ Container llmgateway-api-1  Waiting
+ Container llmgateway-direct-mock-1  Waiting
+ Container llmgateway-api-1  Healthy
+ Container llmgateway-direct-mock-1  Healthy
+done: docs\results\raw\m1-metrics-direct-r3
+done m1-metrics-direct-r3 03:21:13
+start m1-metrics-gateway-r3 03:21:13
+ Container llmgateway-direct-mock-1  Recreate
+ Container llmgateway-api-1  Recreate
+ Container llmgateway-direct-mock-1  Recreated
+ Container llmgateway-api-1  Recreated
+ Container llmgateway-api-1  Starting
+ Container llmgateway-direct-mock-1  Starting
+ Container llmgateway-direct-mock-1  Started
+ Container llmgateway-api-1  Started
+ Container llmgateway-direct-mock-1  Waiting
+ Container llmgateway-api-1  Waiting
+ Container llmgateway-api-1  Healthy
+ Container llmgateway-direct-mock-1  Healthy
+created key_id=9a583f01d599ab1c tenant=m1-metrics-gateway-r3; the key above is shown once and is not stored
+done: docs\results\raw\m1-metrics-gateway-r3
+done m1-metrics-gateway-r3 03:22:39
+start m1-metrics-nokeycache-r3 03:22:39
+ Container llmgateway-direct-mock-1  Recreate
+ Container llmgateway-api-1  Recreate
+ Container llmgateway-direct-mock-1  Recreated
+ Container llmgateway-api-1  Recreated
+ Container llmgateway-direct-mock-1  Starting
+ Container llmgateway-api-1  Starting
+ Container llmgateway-direct-mock-1  Started
+ Container llmgateway-api-1  Started
+ Container llmgateway-direct-mock-1  Waiting
+ Container llmgateway-api-1  Waiting
+ Container llmgateway-api-1  Healthy
+ Container llmgateway-direct-mock-1  Healthy
+created key_id=4b00ec838fbf3193 tenant=m1-metrics-nokeycache-r3; the key above is shown once and is not stored
+done: docs\results\raw\m1-metrics-nokeycache-r3
+done m1-metrics-nokeycache-r3 03:24:05
+ALL DONE

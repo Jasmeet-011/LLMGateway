@@ -63,7 +63,7 @@ docker compose up --build --wait
 KEY=$(docker compose exec -T api python -m llmgateway.keys create --tenant demo)
 ```
 
-`up --wait` builds the image, starts Postgres and Redis, runs the database migrations, and returns when the gateway is healthy on `127.0.0.1:8000`. The key is printed once; Postgres keeps only its SHA-256.
+`up --wait` builds the image, starts Postgres, Redis and Prometheus, runs the database migrations, and returns when the gateway is healthy on `127.0.0.1:8000`. The key is printed once; Postgres keeps only its SHA-256.
 
 A normal request (`mock` is a model alias that the default config maps to the mock provider):
 

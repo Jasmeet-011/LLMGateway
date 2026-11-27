@@ -2,7 +2,7 @@
 
 ## Goal
 
-A FastAPI gateway in front of Claude and Gemini that adds reliability and cost control: auth, rate limits, cache, retries, fallback, and cost tracking are required; metrics were stretch (D-031) and are built in M19 with the owner's approval, outside the definition of done (D-124). Personal systems project, not a product.
+A FastAPI gateway in front of Claude and Gemini that adds reliability and cost control: auth, rate limits, cache, retries, fallback, and cost tracking are required; Prometheus metrics, which were stretch (D-031), are built in M19 with the owner's approval (D-124) and are inside the definition of done since resume bullet 2 names them (D-133). Personal systems project, not a product.
 
 ## Definition of done
 
@@ -127,7 +127,7 @@ Worked in order. Status and evidence are in the owner's local progress log (`not
 
 ### M19 Prometheus metrics
 
-Added by the owner on 2026-11-26, who approved building this one stretch item (D-124). The definition of done and the resume bullets do not change.
+Added by the owner on 2026-11-26, who approved building this one stretch item (D-124). The definition of done and the resume bullets did not change then; on 2026-11-27, after the overhead rerun and its control, the owner rewrote bullet 2 to name Prometheus metrics and cite about 1 ms at p50, which puts metrics inside done (D-132 amended, D-133).
 
 - **Scope:** Prometheus metrics through `prometheus_client`, never a hand-written exposition format. `/metrics` is served on a separate internal port (default 9100, configurable), outside API-key auth and never on the public port 8000; in Compose that port is reachable only on the Compose network and is not published to the host. A `prometheus` service in `compose.yaml` scrapes the gateway, with its UI published on `127.0.0.1:9090` only, and its scrape config committed. Exactly these metrics:
   - `gateway_requests_total`, counter: `alias`, `status` (HTTP code), `cache` (`hit`, `miss`, `bypass`);
@@ -148,11 +148,11 @@ Added by the owner on 2026-11-26, who approved building this one stretch item (D
   - a test scrapes `/metrics` after traffic from two tenants and finds no tenant or key id anywhere in the output;
   - a Compose integration test: Prometheus's target for the gateway is up;
   - mutation checks on every failure-path test.
-  - **Overhead rerun**, because bullet 2 claims 2.0 ms at p95: the reruns of measurement 1 (direct, gateway, no key cache; three repetitions; D-121's conditions plus metrics on) are pre-registered in a new section of `docs/RESULTS.md` with new run ids, committed and pushed before the first run, run with the machine kept awake, and reported with `report.py`. If the new median p95 overhead still rounds to 2.0 ms, the README and RESULTS figures move to the new runs; if not, the work stops and both numbers are reported, and the resume bullets in CLAUDE.md and PLAN.md are not edited.
+  - **Overhead rerun**, because bullet 2 claims 2.0 ms at p95: the reruns of measurement 1 (direct, gateway, no key cache; three repetitions; D-121's conditions plus metrics on) are pre-registered in a new section of `docs/RESULTS.md` with new run ids, committed and pushed before the first run, run with the machine kept awake, and reported with `report.py`. If the new median p95 overhead still rounds to 2.0 ms, the README and RESULTS figures move to the new runs; if not, the work stops and both numbers are reported, and the resume bullets in CLAUDE.md and PLAN.md are not edited. (Outcome: 4.28 ms, so the work stopped; the owner then approved control runs A and B, and after them moved the published figure to p50 and rewrote bullet 2: D-132 amended, D-133.)
 - **Docs:** README features, request flow and Known limitations (the per-process note replaces "metrics are not built"); `docs/USAGE.md` (opening Prometheus; example queries for breaker state, p95 latency by alias and fallback rate); FLOW.md (metrics no longer stretch).
 - **Dependencies allowed:** `prometheus_client`, inside the `exclude-newer` age floor (D-029); if no allowed version exists, stop. The Prometheus server image for Compose, pinned like the others (D-079).
 - **Open issues to settle:** how `/metrics` is served on its own port (D-entry with the alternatives); cardinality and tenant leakage (D-entry); the histogram buckets (D-entry); the label value of a request that never reached the cache or the alias check; which rate-limit result a shed request (503 `rate_limit_timeout`) is; whether an abandoned attempt (cancelled, a bug, a client that left) is an attempt outcome; whether cache hits count as tokens; whether the limiter's and the cache's Redis breakers appear in the breaker gauge.
-- **Settled:** D-125 (prometheus-client 0.26.0, Prometheus v3.16.0), D-126 (the metrics server on its own port, in a thread; a bind failure fails open), D-127 (the metrics, eleven with the owner's transitions counter: `-` for a request with no accepted alias, `bypass` for one that never reached the cache, a shed request is `unavailable`, abandoned attempts and cache-hit tokens not counted, only config instances in the breaker gauge), D-128 (cardinality and tenant leakage), D-129 (buckets), D-130 (per process; an update never fails a request), D-131 (Prometheus in Compose and its integration tests), D-132 (the measurement 1 rerun).
+- **Settled:** D-125 (prometheus-client 0.26.0, Prometheus v3.16.0), D-126 (the metrics server on its own port, in a thread; a bind failure fails open), D-127 (the metrics, eleven with the owner's transitions counter: `-` for a request with no accepted alias, `bypass` for one that never reached the cache, a shed request is `unavailable`, abandoned attempts and cache-hit tokens not counted, only config instances in the breaker gauge), D-128 (cardinality and tenant leakage), D-129 (buckets), D-130 (per process; an update never fails a request), D-131 (Prometheus in Compose and its integration tests), D-132 (the measurement 1 rerun, its control runs, and the move to p50), D-133 (bullet 2 rewritten; metrics inside done).
 - **Needs owner, not built here:** a 30 s outage run with fallback on, watched in the Prometheus UI, for a README screenshot: the gauge `gateway_breaker_state` going 0, 2, 0 (a 5 s scrape misses the one-probe half-open state), and `increase(gateway_breaker_transitions_total[1m])` by `from_state` and `to_state` showing the hop through `half_open`.
 
 ### M20 Public docs voice pass
@@ -191,7 +191,7 @@ Each question is answered in a D-entry (its own file in `docs/decisions/`, index
 
 ## Stretch (not required for done)
 
-Not needed for the project to be done (D-031). Streaming is required. Measurements 6 and 7 depend on stretch items and stay in the table; if they are not run, the results table says so. Prometheus metrics left this list on 2026-11-26, when the owner approved building them as M19 (D-124); they are not part of the definition of done.
+Not needed for the project to be done (D-031). Streaming is required. Measurements 6 and 7 depend on stretch items and stay in the table; if they are not run, the results table says so. Prometheus metrics left this list on 2026-11-26, when the owner approved building them as M19 (D-124); since 2026-11-27 they are part of the definition of done, because the owner's bullet 2 names them (D-133).
 
 - Request coalescing
 - Atomic per-key spend caps

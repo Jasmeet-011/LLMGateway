@@ -1,5 +1,5 @@
 # The api, Postgres, Redis and Prometheus for local development and CI (D-078, D-131).
-# `docker compose up --build --wait` brings all three to healthy, after the one-shot
+# `docker compose up --build --wait` brings all four to healthy, after the one-shot
 # `migrate` service has created the schema (D-092, D-093).
 # Image pins are tag plus digest, under the age floor (D-079).
 #

@@ -1,0 +1,199 @@
+start m1-control-direct-r1 18:06:06 prometheus=stopped
+ Container llmgateway-api-1  Recreate
+ Container llmgateway-direct-mock-1  Recreate
+ Container llmgateway-direct-mock-1  Recreated
+ Container llmgateway-api-1  Recreated
+ Container llmgateway-direct-mock-1  Starting
+ Container llmgateway-api-1  Starting
+ Container llmgateway-api-1  Started
+ Container llmgateway-direct-mock-1  Started
+ Container llmgateway-api-1  Waiting
+ Container llmgateway-direct-mock-1  Waiting
+ Container llmgateway-direct-mock-1  Healthy
+ Container llmgateway-api-1  Healthy
+done: docs\results\raw\m1-control-direct-r1
+done m1-control-direct-r1 18:07:31
+image m1-control-direct-r1 api=sha256:682026009433258d34ca87f2a553496734e3486005966f794102fc14b379a9fc direct-mock=sha256:682026009433258d34ca87f2a553496734e3486005966f794102fc14b379a9fc
+start m1-control-gateway-r1 18:07:31 prometheus=stopped
+ Container llmgateway-api-1  Recreate
+ Container llmgateway-direct-mock-1  Recreate
+ Container llmgateway-direct-mock-1  Recreated
+ Container llmgateway-api-1  Recreated
+ Container llmgateway-api-1  Starting
+ Container llmgateway-direct-mock-1  Starting
+ Container llmgateway-direct-mock-1  Started
+ Container llmgateway-api-1  Started
+ Container llmgateway-direct-mock-1  Waiting
+ Container llmgateway-api-1  Waiting
+ Container llmgateway-direct-mock-1  Healthy
+ Container llmgateway-api-1  Healthy
+created key_id=f506ed9bafecdb08 tenant=m1-control-gateway-r1; the key above is shown once and is not stored
+done: docs\results\raw\m1-control-gateway-r1
+done m1-control-gateway-r1 18:08:57
+image m1-control-gateway-r1 api=sha256:682026009433258d34ca87f2a553496734e3486005966f794102fc14b379a9fc direct-mock=sha256:682026009433258d34ca87f2a553496734e3486005966f794102fc14b379a9fc
+start m1-noscrape-direct-r1 18:08:57 prometheus=stopped
+ Container llmgateway-direct-mock-1  Recreate
+ Container llmgateway-api-1  Recreate
+ Container llmgateway-direct-mock-1  Recreated
+ Container llmgateway-api-1  Recreated
+ Container llmgateway-direct-mock-1  Starting
+ Container llmgateway-api-1  Starting
+ Container llmgateway-direct-mock-1  Started
+ Container llmgateway-api-1  Started
+ Container llmgateway-api-1  Waiting
+ Container llmgateway-direct-mock-1  Waiting
+ Container llmgateway-direct-mock-1  Healthy
+ Container llmgateway-api-1  Healthy
+done: docs\results\raw\m1-noscrape-direct-r1
+done m1-noscrape-direct-r1 18:10:21
+image m1-noscrape-direct-r1 api=sha256:33fd0c454a9a0d7becc2cb7800ba0820c9c42d2468b810798e4ee0c10899f4a5 direct-mock=sha256:33fd0c454a9a0d7becc2cb7800ba0820c9c42d2468b810798e4ee0c10899f4a5
+start m1-noscrape-gateway-r1 18:10:22 prometheus=stopped
+ Container llmgateway-api-1  Recreate
+ Container llmgateway-direct-mock-1  Recreate
+ Container llmgateway-direct-mock-1  Recreated
+ Container llmgateway-api-1  Recreated
+ Container llmgateway-direct-mock-1  Starting
+ Container llmgateway-api-1  Starting
+ Container llmgateway-direct-mock-1  Started
+ Container llmgateway-api-1  Started
+ Container llmgateway-direct-mock-1  Waiting
+ Container llmgateway-api-1  Waiting
+ Container llmgateway-api-1  Healthy
+ Container llmgateway-direct-mock-1  Healthy
+created key_id=47b75909ccd30827 tenant=m1-noscrape-gateway-r1; the key above is shown once and is not stored
+done: docs\results\raw\m1-noscrape-gateway-r1
+done m1-noscrape-gateway-r1 18:11:48
+image m1-noscrape-gateway-r1 api=sha256:33fd0c454a9a0d7becc2cb7800ba0820c9c42d2468b810798e4ee0c10899f4a5 direct-mock=sha256:33fd0c454a9a0d7becc2cb7800ba0820c9c42d2468b810798e4ee0c10899f4a5
+start m1-control-direct-r2 18:11:49 prometheus=stopped
+ Container llmgateway-direct-mock-1  Recreate
+ Container llmgateway-api-1  Recreate
+ Container llmgateway-direct-mock-1  Recreated
+ Container llmgateway-api-1  Recreated
+ Container llmgateway-api-1  Starting
+ Container llmgateway-direct-mock-1  Starting
+ Container llmgateway-direct-mock-1  Started
+ Container llmgateway-api-1  Started
+ Container llmgateway-direct-mock-1  Waiting
+ Container llmgateway-api-1  Waiting
+ Container llmgateway-api-1  Healthy
+ Container llmgateway-direct-mock-1  Healthy
+done: docs\results\raw\m1-control-direct-r2
+done m1-control-direct-r2 18:13:13
+image m1-control-direct-r2 api=sha256:682026009433258d34ca87f2a553496734e3486005966f794102fc14b379a9fc direct-mock=sha256:682026009433258d34ca87f2a553496734e3486005966f794102fc14b379a9fc
+start m1-control-gateway-r2 18:13:13 prometheus=stopped
+ Container llmgateway-direct-mock-1  Recreate
+ Container llmgateway-api-1  Recreate
+ Container llmgateway-direct-mock-1  Recreated
+ Container llmgateway-api-1  Recreated
+ Container llmgateway-api-1  Starting
+ Container llmgateway-direct-mock-1  Starting
+ Container llmgateway-direct-mock-1  Started
+ Container llmgateway-api-1  Started
+ Container llmgateway-direct-mock-1  Waiting
+ Container llmgateway-api-1  Waiting
+ Container llmgateway-direct-mock-1  Healthy
+ Container llmgateway-api-1  Healthy
+created key_id=9e83d60e8092f7bb tenant=m1-control-gateway-r2; the key above is shown once and is not stored
+done: docs\results\raw\m1-control-gateway-r2
+done m1-control-gateway-r2 18:14:39
+image m1-control-gateway-r2 api=sha256:682026009433258d34ca87f2a553496734e3486005966f794102fc14b379a9fc direct-mock=sha256:682026009433258d34ca87f2a553496734e3486005966f794102fc14b379a9fc
+start m1-noscrape-direct-r2 18:14:40 prometheus=stopped
+ Container llmgateway-direct-mock-1  Recreate
+ Container llmgateway-api-1  Recreate
+ Container llmgateway-direct-mock-1  Recreated
+ Container llmgateway-api-1  Recreated
+ Container llmgateway-direct-mock-1  Starting
+ Container llmgateway-api-1  Starting
+ Container llmgateway-direct-mock-1  Started
+ Container llmgateway-api-1  Started
+ Container llmgateway-api-1  Waiting
+ Container llmgateway-direct-mock-1  Waiting
+ Container llmgateway-api-1  Healthy
+ Container llmgateway-direct-mock-1  Healthy
+done: docs\results\raw\m1-noscrape-direct-r2
+done m1-noscrape-direct-r2 18:16:04
+image m1-noscrape-direct-r2 api=sha256:33fd0c454a9a0d7becc2cb7800ba0820c9c42d2468b810798e4ee0c10899f4a5 direct-mock=sha256:33fd0c454a9a0d7becc2cb7800ba0820c9c42d2468b810798e4ee0c10899f4a5
+start m1-noscrape-gateway-r2 18:16:04 prometheus=stopped
+ Container llmgateway-api-1  Recreate
+ Container llmgateway-direct-mock-1  Recreate
+ Container llmgateway-direct-mock-1  Recreated
+ Container llmgateway-api-1  Recreated
+ Container llmgateway-api-1  Starting
+ Container llmgateway-direct-mock-1  Starting
+ Container llmgateway-direct-mock-1  Started
+ Container llmgateway-api-1  Started
+ Container llmgateway-direct-mock-1  Waiting
+ Container llmgateway-api-1  Waiting
+ Container llmgateway-api-1  Healthy
+ Container llmgateway-direct-mock-1  Healthy
+created key_id=b1d3d071a3883aca tenant=m1-noscrape-gateway-r2; the key above is shown once and is not stored
+done: docs\results\raw\m1-noscrape-gateway-r2
+done m1-noscrape-gateway-r2 18:17:30
+image m1-noscrape-gateway-r2 api=sha256:33fd0c454a9a0d7becc2cb7800ba0820c9c42d2468b810798e4ee0c10899f4a5 direct-mock=sha256:33fd0c454a9a0d7becc2cb7800ba0820c9c42d2468b810798e4ee0c10899f4a5
+start m1-control-direct-r3 18:17:31 prometheus=stopped
+ Container llmgateway-direct-mock-1  Recreate
+ Container llmgateway-api-1  Recreate
+ Container llmgateway-direct-mock-1  Recreated
+ Container llmgateway-api-1  Recreated
+ Container llmgateway-direct-mock-1  Starting
+ Container llmgateway-api-1  Starting
+ Container llmgateway-direct-mock-1  Started
+ Container llmgateway-api-1  Started
+ Container llmgateway-api-1  Waiting
+ Container llmgateway-direct-mock-1  Waiting
+ Container llmgateway-api-1  Healthy
+ Container llmgateway-direct-mock-1  Healthy
+done: docs\results\raw\m1-control-direct-r3
+done m1-control-direct-r3 18:18:55
+image m1-control-direct-r3 api=sha256:682026009433258d34ca87f2a553496734e3486005966f794102fc14b379a9fc direct-mock=sha256:682026009433258d34ca87f2a553496734e3486005966f794102fc14b379a9fc
+start m1-control-gateway-r3 18:18:56 prometheus=stopped
+ Container llmgateway-api-1  Recreate
+ Container llmgateway-direct-mock-1  Recreate
+ Container llmgateway-direct-mock-1  Recreated
+ Container llmgateway-api-1  Recreated
+ Container llmgateway-api-1  Starting
+ Container llmgateway-direct-mock-1  Starting
+ Container llmgateway-direct-mock-1  Started
+ Container llmgateway-api-1  Started
+ Container llmgateway-api-1  Waiting
+ Container llmgateway-direct-mock-1  Waiting
+ Container llmgateway-api-1  Healthy
+ Container llmgateway-direct-mock-1  Healthy
+created key_id=e3f25917e357f28e tenant=m1-control-gateway-r3; the key above is shown once and is not stored
+done: docs\results\raw\m1-control-gateway-r3
+done m1-control-gateway-r3 18:20:22
+image m1-control-gateway-r3 api=sha256:682026009433258d34ca87f2a553496734e3486005966f794102fc14b379a9fc direct-mock=sha256:682026009433258d34ca87f2a553496734e3486005966f794102fc14b379a9fc
+start m1-noscrape-direct-r3 18:20:22 prometheus=stopped
+ Container llmgateway-direct-mock-1  Recreate
+ Container llmgateway-api-1  Recreate
+ Container llmgateway-direct-mock-1  Recreated
+ Container llmgateway-api-1  Recreated
+ Container llmgateway-api-1  Starting
+ Container llmgateway-direct-mock-1  Starting
+ Container llmgateway-direct-mock-1  Started
+ Container llmgateway-api-1  Started
+ Container llmgateway-direct-mock-1  Waiting
+ Container llmgateway-api-1  Waiting
+ Container llmgateway-direct-mock-1  Healthy
+ Container llmgateway-api-1  Healthy
+done: docs\results\raw\m1-noscrape-direct-r3
+done m1-noscrape-direct-r3 18:21:46
+image m1-noscrape-direct-r3 api=sha256:33fd0c454a9a0d7becc2cb7800ba0820c9c42d2468b810798e4ee0c10899f4a5 direct-mock=sha256:33fd0c454a9a0d7becc2cb7800ba0820c9c42d2468b810798e4ee0c10899f4a5
+start m1-noscrape-gateway-r3 18:21:46 prometheus=stopped
+ Container llmgateway-api-1  Recreate
+ Container llmgateway-direct-mock-1  Recreate
+ Container llmgateway-direct-mock-1  Recreated
+ Container llmgateway-api-1  Recreated
+ Container llmgateway-api-1  Starting
+ Container llmgateway-direct-mock-1  Starting
+ Container llmgateway-direct-mock-1  Started
+ Container llmgateway-api-1  Started
+ Container llmgateway-api-1  Waiting
+ Container llmgateway-direct-mock-1  Waiting
+ Container llmgateway-api-1  Healthy
+ Container llmgateway-direct-mock-1  Healthy
+created key_id=5f960f3a06f39727 tenant=m1-noscrape-gateway-r3; the key above is shown once and is not stored
+done: docs\results\raw\m1-noscrape-gateway-r3
+done m1-noscrape-gateway-r3 18:23:13
+image m1-noscrape-gateway-r3 api=sha256:33fd0c454a9a0d7becc2cb7800ba0820c9c42d2468b810798e4ee0c10899f4a5 direct-mock=sha256:33fd0c454a9a0d7becc2cb7800ba0820c9c42d2468b810798e4ee0c10899f4a5
+ALL DONE

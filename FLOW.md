@@ -494,6 +494,8 @@ These never reach a client: the process exits at import with `llmgateway: config
 | `LLMGATEWAY_KEY_CACHE_SECONDS` set but not a finite number from 0 to 60 (D-090); unset means 10 | Stops |
 | After the database settings: `LLMGATEWAY_REDIS_URL` unset or blank, not parseable by `urlsplit`, with a scheme other than `redis` or `rediss`, with no host, or with a query string (D-106). The message names the variable, never the value | Stops |
 | `LLMGATEWAY_RATE_LIMIT_BURST` set but not an integer from 1 to 1,000,000 in decimal digits; `LLMGATEWAY_RATE_LIMIT_PER_SECOND` set but not a finite number from 0.001 to 1,000,000; `LLMGATEWAY_MAX_BODY_BYTES` set but not an integer from 1,024 to 67,108,864 in decimal digits (D-105, D-108). Unset means 60, 1 and 1,048,576 | Stops |
+| After the body limit: `LLMGATEWAY_METRICS_PORT` set but not an integer from 1 to 65,535 in decimal digits (leading zeros allowed), then `LLMGATEWAY_METRICS_ADDR` set but not an IPv4 or IPv6 address literal (D-126). Unset means 9100 and `127.0.0.1`. The message names the variable, never the value | Stops |
+| The metrics port cannot be bound at startup (in use, or an address the host does not have) | Starts, without a metrics server; one `metrics_unavailable reason=bind error=<class>` WARNING line on `llmgateway.metrics`. Metrics are still updated in memory (D-126) |
 | Redis down or unreachable at startup | Starts; the pre-warm gives up within 2 s with a `ratelimit_warm` WARNING line, the client connects on first use, and requests are limited again once Redis answers: until then each is let through on a store error or an open limiter breaker, or shed on a timeout (D-106). The cache's own warm then gives up the same way with a `cache_warm` WARNING line, and requests bypass the cache until Redis answers (D-114) |
 | Redis up at startup | Starts after the script is loaded and the pool's 50 connections are opened, one `ratelimit_warm opened=50 of=50` INFO line (D-106), then after the cache's own 50 are opened, one `cache_warm opened=50 of=50` INFO line (D-114) |
 | Postgres down or unreachable at startup | Starts; the pool connects on the first lookup, and lookups get 503 `auth_unavailable` until Postgres answers (D-091) |
@@ -530,7 +532,8 @@ Label values (D-127, D-128):
 - `instance`, `from_instance`, `to_instance`: config instance names.
 - `outcome`: `success`; `timeout` (`ProviderTimeout`, `attempt_timeout` and `stream_idle` included); `unavailable` (`ProviderUnavailable`, a malformed 2xx and `stream_truncated` included); `rate_limited`; `bad_request`; `auth`; `other` (any other `ProviderError`). A stream is counted once, when it ends. A breaker refusal makes no call and is not counted, nor is an abandoned attempt (a cancellation, a bug, a client that left or stalled), which still has its usage row.
 - `result`: `allowed`; `refused` (429); `unavailable` when Redis gave no decision, whether the request was let through (a store error, a bad reply, the limiter's breaker open) or shed with 503 `rate_limit_timeout`.
-- `from_state`, `to_state`: `closed`, `open` or `half_open`; only the four changes in section 6 occur. Only the provider's counts, never `delivered_chars` or `estimated_output_tokens` (D-101); a stream cut short adds its last reported counts.
+- `from_state`, `to_state`: `closed`, `open` or `half_open`; only the four changes in section 6 occur.
+- `direction`: `input` or `output`. Only the provider's counts, never `delivered_chars` or `estimated_output_tokens` (D-101); a stream cut short adds its last reported counts.
 
 No label or HELP text holds a tenant, key id, request id, prompt, output, URL or error text, and no exemplar is attached (D-128). Only config instances' breakers are in the gauge, not `redis:ratelimit` or `redis:cache`.
 

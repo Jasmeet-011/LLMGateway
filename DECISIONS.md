@@ -38,7 +38,7 @@ One line per entry, linking to its file, with what superseded it. Lines added be
 - [D-028](docs/decisions/D-028.md) Web dependencies
 - [D-029](docs/decisions/D-029.md) Dependency age floor
 - [D-030](docs/decisions/D-030.md) Maximum length of `model`
-- [D-031](docs/decisions/D-031.md) Scope for done (amended by D-124: Prometheus metrics leave the stretch list)
+- [D-031](docs/decisions/D-031.md) Scope for done (amended by D-124: Prometheus metrics leave the stretch list; amended by D-133: they are inside done, since bullet 2 names them)
 - [D-032](docs/decisions/D-032.md) Raw httpx for provider calls, not the Anthropic SDK
 - [D-033](docs/decisions/D-033.md) Claude API version `2026-10-21`; `temperature` and `top_p` rejected in the adapter
 - [D-034](docs/decisions/D-034.md) Claude adapter timeouts
@@ -133,17 +133,14 @@ One line per entry, linking to its file, with what superseded it. Lines added be
 - [D-123](docs/decisions/D-123.md) Resume bullet 2 cites measurement 8, not measurement 4's A and B (its wording and 2.0 ms at p95 superseded by D-133)
 - [D-124](docs/decisions/D-124.md) Prometheus metrics leave the stretch list and become milestone M19; the definition of done does not change (amends D-031) (its "outside the definition of done" superseded by D-133)
 - [D-125](docs/decisions/D-125.md) prometheus-client 0.26.0, and the Prometheus server image v3.16.0, both under the age floor
-- [D-126](docs/decisions/D-126.md) `/metrics` is served by prometheus-client's own threaded HTTP server on a separate port, started in the lifespan; +
-
+- [D-126](docs/decisions/D-126.md) `/metrics` is served by prometheus-client's own threaded HTTP server on a separate port, started in the lifespan; never on port 8000 (amended before code: the port is checked before the address, leading zeros allowed)
 - [D-127](docs/decisions/D-127.md) The ten metrics: what moves each one, and every label's values (amended: an eleventh, `gateway_breaker_transitions_total`, approved by the owner)
-- [D-128](docs/decisions/D-128.md) Cardinality and tenant leakage: every label value from a bounded set; +
-
+- [D-128](docs/decisions/D-128.md) Cardinality and tenant leakage: every label value from a bounded set; no tenant, key, request or content in the metrics (amended: the transitions counter's labels)
 - [D-129](docs/decisions/D-129.md) Histogram buckets: 1 ms to 120 s, finer below 50 ms, with edges at the router's 30, 60 and 90 s
-- [D-130](docs/decisions/D-130.md) Metrics are per process; multiprocess mode is not built; +
-
+- [D-130](docs/decisions/D-130.md) Metrics are per process; multiprocess mode is not built; updating a metric never fails a request or waits (amended before code: the log-once record is per `Metrics`; a zero increment creates its series)
 - [D-131](docs/decisions/D-131.md) Prometheus in Compose: scrapes the api on the Compose network every 5 s; its UI on 127.0.0.1:9090 only; the metrics port is not published
 - [D-132](docs/decisions/D-132.md) Measurement 1 again with metrics on: nine pre-registered runs in their own catalog, the same protocol, and a fixed rule for the resume figure (amended before code: smoke runs listed per catalog; M18's outputs first, a missing metrics run stops the report; amended after the runs: control variants A and B, pre-registered; amended after the control: the published figure moves to p50)
-- [D-133](docs/decisions/D-133.md) Resume bullet 2 names Prometheus metrics and cites about 1 ms at p50 (supersedes D-123's wording of bullet 2)
+- [D-133](docs/decisions/D-133.md) Resume bullet 2 names Prometheus metrics and cites about 1 ms at p50 (supersedes D-123's wording of bullet 2) (amended: CLAUDE.md's project line was updated with the owner's approval)
 
 ## Entry format
 

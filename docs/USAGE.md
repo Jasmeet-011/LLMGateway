@@ -136,7 +136,7 @@ In the Compose stack the api listens on port 9100 inside the Compose network onl
 | --- | --- |
 | Is any provider's breaker open? (0 closed, 1 half-open, 2 open) | `gateway_breaker_state` |
 | p95 request latency by alias, over the last 5 minutes | `histogram_quantile(0.95, sum by (alias, le) (rate(gateway_request_duration_seconds_bucket{alias!="-"}[5m])))` |
-| Share of requests that fell back to a later entry, by alias | `sum by (alias) (rate(gateway_fallbacks_total[5m])) / sum by (alias) (rate(gateway_requests_total{alias!="-"}[5m]))` |
+| Fallback moves per request, by alias (a request that moves twice counts twice) | `sum by (alias) (rate(gateway_fallbacks_total[5m])) / sum by (alias) (rate(gateway_requests_total{alias!="-"}[5m]))` |
 | Provider attempts that failed, by instance and kind | `sum by (instance, outcome) (rate(gateway_provider_attempts_total{outcome!="success"}[5m]))` |
 | Spend per instance in the last hour, in dollars | `increase(gateway_cost_nanodollars_total[1h]) / 1e9` |
 
