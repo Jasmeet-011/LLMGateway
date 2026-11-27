@@ -33,6 +33,10 @@ Key design choices:
 - The response cache uses the same Redis URL with its own client, pool and breaker
   (D-114). It has no settings of its own: clients opt in per request (D-111). Built after
   the limiter, and warmed after it at startup.
+- One `Metrics` is shared by the router, the usage recorder and the app (D-127), and served
+  on `LLMGATEWAY_METRICS_ADDR` and `LLMGATEWAY_METRICS_PORT` (loopback and 9100 by default),
+  checked after the body limit (D-126). The server starts in the app's lifespan, not here,
+  so importing this module opens no port.
 - Bad configuration stops the process at import, before uvicorn serves anything,
   with a `SystemExit` message and no traceback. The messages never echo the
   values that were set, so a key pasted into the wrong variable is not printed.
@@ -55,19 +59,22 @@ from llmgateway.config import (
     key_cache_seconds,
     load_config,
     max_body_bytes,
+    metrics_addr,
+    metrics_port,
     rate_limit_burst,
     rate_limit_per_second,
     redis_url,
 )
 from llmgateway.logtime import UtcFormatter
+from llmgateway.metrics import Metrics
 from llmgateway.prices import PriceTable, load_prices
 from llmgateway.ratelimit import RedisRateLimiter, redis_client
 from llmgateway.router import Router, build_router
 from llmgateway.usage import UsageRecorder
 
 
-def router_from_env(environ: Mapping[str, str]) -> Router:
-    return build_router(load_config(environ), environ)
+def router_from_env(environ: Mapping[str, str], metrics: Metrics | None = None) -> Router:
+    return build_router(load_config(environ), environ, metrics=metrics)
 
 
 def checked_prices(config: GatewayConfig) -> PriceTable:
@@ -82,9 +89,13 @@ def authenticator_from_env(environ: Mapping[str, str]) -> Authenticator:
     return Authenticator(store, cache_seconds=key_cache_seconds(environ))
 
 
-def recorder_from_env(environ: Mapping[str, str], prices: PriceTable) -> UsageRecorder:
+def recorder_from_env(
+    environ: Mapping[str, str], prices: PriceTable, metrics: Metrics | None = None
+) -> UsageRecorder:
     # Looked up on the module at call time, as the key store is.
-    return UsageRecorder(usagestore.PostgresUsageStore(database_url(environ)), prices)
+    return UsageRecorder(
+        usagestore.PostgresUsageStore(database_url(environ)), prices, metrics=metrics
+    )
 
 
 def cache_from_env(environ: Mapping[str, str]) -> RedisResponseCache:
@@ -112,15 +123,19 @@ if not _logger.handlers:
 try:
     # The provider config first, so its errors are still the ones reported (D-091),
     # then the prices it needs (D-098), then the database settings.
+    _metrics = Metrics()
     _config = load_config(os.environ)
-    _router = build_router(_config, os.environ)
+    _router = build_router(_config, os.environ, metrics=_metrics)
     _prices = checked_prices(_config)
     _authenticator = authenticator_from_env(os.environ)
-    _recorder = recorder_from_env(os.environ, _prices)
+    _recorder = recorder_from_env(os.environ, _prices, _metrics)
     # Then the limiter's Redis and the body limit (D-106, D-108).
     _limiter = limiter_from_env(os.environ)
     _cache = cache_from_env(os.environ)
     _max_body_bytes = max_body_bytes(os.environ)
+    # Then the metrics server's port and address (D-126).
+    _metrics_port = metrics_port(os.environ)
+    _metrics_address = (metrics_addr(os.environ), _metrics_port)
 except ConfigError as exc:
     raise SystemExit(f"llmgateway: configuration error: {exc}") from None
 
@@ -131,4 +146,6 @@ app = create_app(
     limiter=_limiter,
     cache=_cache,
     max_body_bytes=_max_body_bytes,
+    metrics=_metrics,
+    metrics_address=_metrics_address,
 )

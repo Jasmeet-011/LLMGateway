@@ -24,9 +24,12 @@ Key design choices:
   allowed in, so a slow call from before an outage cannot close a breaker, restart
   its cooldown, or stand in for the probe (D-057).
 - Every state change writes one fixed line on its own logger (D-059). Measurement 8
-  reads these, and Prometheus is stretch. Elapsed time uses the injected monotonic
+  reads these. Elapsed time uses the injected monotonic
   `clock`; the line's `ts` uses the injected `wall_clock`, so it can be lined up
   with a load test's output. `ts` is UTC with a `+00:00` offset (D-082).
+- `on_change(from_state, to_state)`, when given, is called after every change, where the
+  line is written. The router uses it for the state gauge and the transitions counter
+  (D-127); the breaker knows nothing about metrics.
 """
 
 import logging
@@ -47,6 +50,7 @@ from llmgateway.providers.base import (
 
 BreakerState = Literal["closed", "open", "half_open"]
 Clock = Callable[[], float]
+OnChange = Callable[[BreakerState, BreakerState], None]
 
 logger = logging.getLogger("llmgateway.breaker")
 
@@ -102,8 +106,10 @@ class CircuitBreaker:
         *,
         clock: Clock = time.monotonic,
         wall_clock: Clock = time.time,
+        on_change: OnChange | None = None,
     ) -> None:
         self._provider = provider
+        self._on_change = on_change
         self._policy = policy
         self._clock = clock
         self._wall_clock = wall_clock
@@ -181,5 +187,8 @@ class CircuitBreaker:
             to,
             reason,
         )
+        before = self._state
         self._state = to
         self._generation += 1
+        if self._on_change is not None:
+            self._on_change(before, to)

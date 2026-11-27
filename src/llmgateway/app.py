@@ -62,6 +62,13 @@ Key design choices:
   the key. The model is client text, so it is logged with `repr`. Unexpected
   exceptions are logged by type name only, since their messages can contain
   request or provider content.
+- With `metrics` (D-127), the request-ID middleware counts and times every request but
+  `/healthz` where it writes the request line: by the alias the router accepted (`-` before
+  that), the status, and what the cache did (`bypass` unless it was looked up). A stream's
+  first frame is timed from the request's start, and the limiter counts its decisions. With
+  `metrics_address` the lifespan serves them on that port in prometheus-client's own thread,
+  never on this app, and a port it cannot bind is logged, not fatal (D-126). A metric never
+  fails a request (D-130).
 - FastAPI's built-in OpenTelemetry instrumentation is turned off (D-026).
 """
 
@@ -98,6 +105,7 @@ from llmgateway.errors import (
     request_id_of,
     validation_error_handler,
 )
+from llmgateway.metrics import Metrics, start_server, stop_server
 from llmgateway.providers.base import ProviderError
 from llmgateway.ratelimit import RateLimiter, RateLimitMiddleware
 from llmgateway.router import ClientDisconnected, Router, UnknownAlias, build_router
@@ -109,6 +117,7 @@ logger = logging.getLogger("llmgateway.request")
 cache_logger = logging.getLogger("llmgateway.cache")
 
 REQUEST_ID_HEADER = "x-request-id"
+_HEALTH_PATH = "/healthz"
 
 
 def new_request_id() -> str:
@@ -116,9 +125,12 @@ def new_request_id() -> str:
 
 
 class RequestContextMiddleware:
-    def __init__(self, app: ASGIApp, id_factory: Callable[[], str]) -> None:
+    def __init__(
+        self, app: ASGIApp, id_factory: Callable[[], str], metrics: Metrics | None = None
+    ) -> None:
         self.app = app
         self.id_factory = id_factory
+        self.metrics = metrics
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -130,6 +142,8 @@ class RequestContextMiddleware:
         state = scope.setdefault("state", {})
         state["request_id"] = request_id
         started = time.perf_counter()
+        # The stream's first byte is timed from here, as the request line's latency is.
+        state["started"] = started
         status = 500
         response_started = False
         error_type: str | None = None
@@ -175,6 +189,15 @@ class RequestContextMiddleware:
                 logger.info(line, *args)
             else:
                 logger.error(line + " error=%s", *args, error_type)
+            if self.metrics is not None and scope["path"] != _HEALTH_PATH:
+                # Labels from bounded sets only: never the client's `model` text (D-128).
+                self.metrics.request(
+                    state.get("alias"),
+                    status,
+                    state.get("cache", "bypass"),
+                    state.get("stream") is True,
+                    latency_ms / 1000,
+                )
 
 
 def _log_cache_unavailable(request_id: str, op: str, exc: CacheUnavailable) -> None:
@@ -197,6 +220,8 @@ def create_app(
     limiter: RateLimiter | None = None,
     max_body_bytes: int = DEFAULT_MAX_BODY_BYTES,
     cache: ResponseCache | None = None,
+    metrics: Metrics | None = None,
+    metrics_address: tuple[str, int] | None = None,
 ) -> FastAPI:
     gateway = router if router is not None else build_router(parse_config(DEFAULT_CONFIG), {})
 
@@ -208,7 +233,20 @@ def create_app(
             await limiter.warm()
         if cache is not None:
             await cache.warm()
+        # Its own port and thread, never this app; a failed bind is logged, not fatal (D-126).
+        server = (
+            start_server(metrics, *metrics_address)
+            if metrics is not None and metrics_address is not None
+            else None
+        )
         yield
+        try:
+            if server is not None:
+                await stop_server(server)
+        finally:
+            await _close_all()
+
+    async def _close_all() -> None:
         # The router first, so a stream it closes is still recorded (D-099).
         try:
             await gateway.aclose()
@@ -236,10 +274,12 @@ def create_app(
     # The last added is the outermost, so a request meets: the request ID, auth (D-089),
     # the body size limit, then the rate limiter, all before FastAPI parses the body (D-108).
     if limiter is not None:
-        app.add_middleware(RateLimitMiddleware, limiter=limiter)
+        app.add_middleware(RateLimitMiddleware, limiter=limiter, metrics=metrics)
     app.add_middleware(BodyLimitMiddleware, max_bytes=max_body_bytes)
     app.add_middleware(AuthMiddleware, authenticator=authenticator)
-    app.add_middleware(RequestContextMiddleware, id_factory=id_factory or new_request_id)
+    app.add_middleware(
+        RequestContextMiddleware, id_factory=id_factory or new_request_id, metrics=metrics
+    )
     app.add_exception_handler(RequestValidationError, validation_error_handler)
     app.add_exception_handler(StarletteHTTPException, http_error_handler)
     app.add_exception_handler(GatewayError, gateway_error_handler)
@@ -276,6 +316,7 @@ def create_app(
                 )
             )
         response.headers[CACHE_HEADER] = "hit"
+        request.state.cache = "hit"
         return ChatResponse(
             id=request_id_of(request),
             provider=cached.provider,
@@ -287,11 +328,23 @@ def create_app(
             provider_response_id=cached.provider_response_id,
         )
 
+    def _first_byte(request: Request, alias: str) -> Callable[[], None] | None:
+        if metrics is None:
+            return None
+        started: float = request.state.started
+        held = metrics
+
+        def observe() -> None:
+            held.first_byte(alias, time.perf_counter() - started)
+
+        return observe
+
     @app.post("/v1/chat", response_model=ChatResponse)
     async def chat(
         body: ChatRequest, request: Request, response: Response
     ) -> ChatResponse | Response:
         request.state.model = body.model
+        request.state.stream = body.stream
         try:
             first = gateway.select(body.model)
         except UnknownAlias:
@@ -299,6 +352,8 @@ def create_app(
             raise GatewayError(
                 400, "unknown_model", "The model is not a configured alias."
             ) from None
+        # Only now is it a configured alias, fit to be a metric label (D-128).
+        request.state.alias = body.model
         request.state.provider = first.provider
         request.state.provider_model = first.model
         principal = request.state.principal
@@ -316,11 +371,13 @@ def create_app(
                 if exc.reason == "bad_entry":
                     key = candidate
                     response.headers[CACHE_HEADER] = "miss"
+                    request.state.cache = "miss"
             else:
                 if cached is not None:
                     return _hit(request, response, cached)
                 key = candidate
                 response.headers[CACHE_HEADER] = "miss"
+                request.state.cache = "miss"
         # One usage record per attempt, with this key's tenant (D-095, D-099).
         meter = (
             None
@@ -333,7 +390,9 @@ def create_app(
         )
         if body.stream:
             try:
-                stream = await open_event_stream(gateway, body, request, meter=meter)
+                stream = await open_event_stream(
+                    gateway, body, request, meter=meter, first_byte=_first_byte(request, body.model)
+                )
             except ClientDisconnected:
                 raise GatewayError(499, "client_disconnected", "The client disconnected.") from None
             request.state.provider = stream.route.provider

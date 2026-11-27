@@ -39,6 +39,9 @@ Key design choices:
   one token in whole seconds, at least 1. It stops here, so it reaches no provider, makes
   no usage record and is neither a failure nor a success for any provider breaker (D-107).
   A shed request stops here too.
+- With `metrics`, every request the middleware handles counts once: `allowed`, `refused`
+  (429) or `unavailable` when Redis gave no decision, whether the request was let through
+  or shed (D-127).
 - Log lines hold only the request ID, a fixed reason and a class name: never the Redis
   URL, a key or an exception message.
 """
@@ -60,6 +63,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 from llmgateway.auth import Principal
 from llmgateway.breaker import BreakerPolicy, CircuitBreaker
 from llmgateway.errors import error_response
+from llmgateway.metrics import Metrics
 from llmgateway.redisguard import (
     Clock,
     GuardBadReply,
@@ -215,9 +219,14 @@ class RedisRateLimiter:
 
 
 class RateLimitMiddleware:
-    def __init__(self, app: ASGIApp, limiter: RateLimiter) -> None:
+    def __init__(self, app: ASGIApp, limiter: RateLimiter, metrics: Metrics | None = None) -> None:
         self.app = app
         self.limiter = limiter
+        self.metrics = metrics
+
+    def _count(self, result: str) -> None:
+        if self.metrics is not None:
+            self.metrics.ratelimit(result)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http" or scope["path"] == _PUBLIC_PATH:
@@ -230,6 +239,7 @@ class RateLimitMiddleware:
         try:
             decision = await self.limiter.take(principal.key_id)
         except RateLimitTimeout as exc:
+            self._count("unavailable")
             # Shed, never let through unlimited: a busy gateway keeps its limit (D-106).
             logger.warning(
                 "ratelimit_shed request_id=%s reason=timeout error=%s",
@@ -246,6 +256,7 @@ class RateLimitMiddleware:
             await response(scope, receive, send)
             return
         except RateLimitUnavailable as exc:
+            self._count("unavailable")
             # Fails open: the key is verified, only its rate is unchecked (D-106).
             logger.warning(
                 "ratelimit_unavailable request_id=%s reason=%s error=%s",
@@ -254,6 +265,7 @@ class RateLimitMiddleware:
                 exc.error_type,
             )
         else:
+            self._count("allowed" if decision.allowed else "refused")
             if not decision.allowed:
                 response = error_response(
                     state["request_id"],

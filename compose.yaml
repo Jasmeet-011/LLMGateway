@@ -1,4 +1,4 @@
-# The api, Postgres and Redis for local development and CI (D-078).
+# The api, Postgres, Redis and Prometheus for local development and CI (D-078, D-131).
 # `docker compose up --build --wait` brings all three to healthy, after the one-shot
 # `migrate` service has created the schema (D-092, D-093).
 # Image pins are tag plus digest, under the age floor (D-079).
@@ -25,8 +25,13 @@ services:
       # The rate limiter's Redis (D-106). The bucket and body limits keep their defaults:
       # a burst of 60 per key, 1 per second, 1 MiB (D-105, D-108).
       LLMGATEWAY_REDIS_URL: redis://redis:6379/0
+      # The metrics server listens on the Compose network for Prometheus (D-126, D-131).
+      # Port 9100 is not published: the host cannot reach it.
+      LLMGATEWAY_METRICS_ADDR: "0.0.0.0"
     ports:
       - "127.0.0.1:8000:8000"
+    expose:
+      - "9100"
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -79,6 +84,22 @@ services:
     command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Scrapes the api's metrics port on the Compose network every 5 s (D-131). Its UI is
+  # published on loopback only; its data is in the image's anonymous volume, which
+  # docker compose down -v removes. It does not wait for the api: the target shows down
+  # until the api answers.
+  prometheus:
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:9090/-/ready"]
       interval: 2s
       timeout: 3s
       retries: 30

@@ -14,6 +14,7 @@ What happens to one `POST /v1/chat`, in order. [FLOW.md](../FLOW.md) is the full
 6. **Router.** It tries the alias's entries in order. Each attempt has a timeout, and retryable failures are retried with jittered backoff. A circuit breaker per provider instance skips one that keeps failing. Fallback to the next entry happens only before the first byte of a stream reaches the client.
 7. **Usage.** Each provider attempt becomes one usage row in Postgres, with tokens and cost. The rows are written in batches, off the response's path.
 8. **Response.** The response is in one schema for every provider, as JSON or as normalized server-sent events, and carries the gateway's request id, which the logs and the usage rows share.
+9. **Metrics.** The request is counted and timed by alias, status and cache result, on the metrics port; see [Metrics](#metrics).
 
 Request coalescing and spend caps are stretch goals and are not built.
 
@@ -117,7 +118,31 @@ $body = @{ model = "mock"; max_tokens = 32; messages = @(@{ role = "user"; conte
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/v1/chat -Headers @{ Authorization = "Bearer $key" } -ContentType "application/json" -Body $body
 ```
 
-The gateway is on `127.0.0.1:8000` only, with the built-in mock-only config and no provider keys. Redis holds the rate limiter's buckets. Neither Postgres's nor Redis's port is published. Postgres's password is a local development default unless `POSTGRES_PASSWORD` is set. `docker compose down -v` stops everything and removes the database volume. Every image is pinned by tag and digest (D-079).
+The gateway is on `127.0.0.1:8000` only, with the built-in mock-only config and no provider keys. Prometheus's UI is on `127.0.0.1:9090`; the gateway's metrics port, 9100, is reachable only inside the Compose network ([Metrics](#metrics)). Redis holds the rate limiter's buckets. Neither Postgres's nor Redis's port is published. Postgres's password is a local development default unless `POSTGRES_PASSWORD` is set. `docker compose down -v` stops everything and removes the database volume. Every image is pinned by tag and digest (D-079).
+
+## Metrics
+
+The gateway keeps eleven Prometheus metrics: requests by alias, status and cache result; request and stream first-byte latency; provider attempts by outcome; each provider instance's breaker state and its transitions; fallbacks; rate-limit decisions; tokens and cost by instance; and the usage queue's depth. [FLOW.md](../FLOW.md#14-metrics-d-124-to-d-131) section 14 lists every label value and when each metric moves (D-127). No metric carries a tenant, key id, request id or any request content (D-128).
+
+They are served on a separate port, never on the API's port 8000, and without auth, so keep that port where only Prometheus can reach it (D-126). `LLMGATEWAY_METRICS_ADDR` (an IP address, default `127.0.0.1`) and `LLMGATEWAY_METRICS_PORT` (default 9100) set where. Running uvicorn on the host as above:
+
+```powershell
+Invoke-WebRequest http://127.0.0.1:9100/metrics | Select-Object -ExpandProperty Content
+```
+
+In the Compose stack the api listens on port 9100 inside the Compose network only; the port is not published to the host. The `prometheus` service scrapes it every 5 s with [`prometheus/prometheus.yml`](../prometheus/prometheus.yml), and its UI is at <http://127.0.0.1:9090> (published on loopback only, D-131). Open it, go to **Query**, and try:
+
+| Question | PromQL |
+| --- | --- |
+| Is any provider's breaker open? (0 closed, 1 half-open, 2 open) | `gateway_breaker_state` |
+| p95 request latency by alias, over the last 5 minutes | `histogram_quantile(0.95, sum by (alias, le) (rate(gateway_request_duration_seconds_bucket{alias!="-"}[5m])))` |
+| Share of requests that fell back to a later entry, by alias | `sum by (alias) (rate(gateway_fallbacks_total[5m])) / sum by (alias) (rate(gateway_requests_total{alias!="-"}[5m]))` |
+| Provider attempts that failed, by instance and kind | `sum by (instance, outcome) (rate(gateway_provider_attempts_total{outcome!="success"}[5m]))` |
+| Spend per instance in the last hour, in dollars | `increase(gateway_cost_nanodollars_total[1h]) / 1e9` |
+
+`alias="-"` marks requests that ended before the gateway accepted an alias, such as a 401 or a 429. A half-open breaker usually lasts a single probe call, so a 5 s scrape rarely shows the gauge at 1; `increase(gateway_breaker_transitions_total[1m])`, by `from_state` and `to_state`, shows every change, the hop through half-open included (D-127).
+
+The values belong to one process and start from zero when it starts (D-130). The image runs one uvicorn worker. With several workers each would try to bind the metrics port and only one would serve, showing its own share; that setup needs prometheus-client's multiprocess mode, which is not built. If the port cannot be bound, the gateway logs one `metrics_unavailable` line and serves without metrics.
 
 ## Tests and CI
 
@@ -129,6 +154,6 @@ $env:LLMGATEWAY_BASE_URL = "http://127.0.0.1:8000"
 uv run pytest -m integration
 ```
 
-The integration tests make, revoke and read keys and usage rows through `docker compose exec`, so they need the `docker` CLI, run the rate limit script in the Redis container and start a second gateway on `127.0.0.1:8001` with `docker compose run` (so that port must be free), pause Redis to prove a slow take is shed, and the last ones stop and restart Postgres to prove the 503 and Redis to prove the limiter fails open once its breaker is open (D-094, D-109, D-100).
+The integration tests make, revoke and read keys and usage rows through `docker compose exec`, so they need the `docker` CLI, run the rate limit script in the Redis container and start a second gateway on `127.0.0.1:8001` with `docker compose run` (so that port must be free), pause Redis to prove a slow take is shed, and the last ones stop and restart Postgres to prove the 503 and Redis to prove the limiter fails open once its breaker is open (D-094, D-109, D-100). The metrics tests read Prometheus's API on `127.0.0.1:9090` (so that port must be free too) and check that port 9100 is not reachable from the host (D-131).
 
 GitHub Actions runs `check.ps1` on Linux, and builds and starts the Compose stack and runs the integration tests against it, on every push to `main` and every pull request (D-080, D-081). It uses no secrets, never runs the live tests, and every job has a 15-minute limit.

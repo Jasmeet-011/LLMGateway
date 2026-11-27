@@ -19,11 +19,13 @@ flowchart LR
         router["6. Router<br/>timeouts, retries,<br/>breaker, fallback"]
         adapters["Adapters<br/>Claude, Gemini, mock"]
         usage["Usage queue<br/>one row per attempt"]
+        metrics["/metrics<br/>port 9100, internal"]
     end
     pg[("Postgres<br/>keys, usage")]
     redis[("Redis<br/>buckets, cache")]
     claude["Claude API"]
     gemini["Gemini API"]
+    prom[("Prometheus")]
 
     client -->|"POST /v1/chat"| auth --> body --> limit --> valid --> cache
     cache -->|"miss or bypass"| router --> adapters
@@ -34,9 +36,10 @@ flowchart LR
     limit -.->|"Lua script"| redis
     cache -.-> redis
     router -.-> usage -.->|"batched writes"| pg
+    prom -.->|"scrapes every 5 s"| metrics
 ```
 
-The checks run cheapest first, and each one protects the next: a bad key is refused before the body is read, an oversized body before it costs a rate-limit token, and a limited request before it is parsed. The router tries the alias's providers in order. A stream can still move to the next provider until its first event reaches the client; after that it is committed. [FLOW.md](FLOW.md) is the full spec, and [docs/USAGE.md](docs/USAGE.md) walks through each step and every setting.
+The checks run cheapest first, and each one protects the next: a bad key is refused before the body is read, an oversized body before it costs a rate-limit token, and a limited request before it is parsed. The router tries the alias's providers in order. A stream can still move to the next provider until its first event reaches the client; after that it is committed. Prometheus scrapes the gateway's metrics from a separate internal port, 9100, never the public port 8000; in Compose that port is not published to the host. [FLOW.md](FLOW.md) is the full spec, and [docs/USAGE.md](docs/USAGE.md) walks through each step and every setting.
 
 ## Key results
 
@@ -111,6 +114,7 @@ To call the real Claude and Gemini APIs (which costs money), to use the cache, o
 - **Provider fallback** on anything but a bad request, with 30 s of the deadline kept for the next provider ([D-060](docs/decisions/D-060.md), [D-061](docs/decisions/D-061.md)).
 - **Usage and cost:** one Postgres row per provider attempt, retries and failures included, with cost in integer nano-dollars, written off the response path ([D-095](docs/decisions/D-095.md), [D-096](docs/decisions/D-096.md), [D-099](docs/decisions/D-099.md)).
 - **Fault injection** for mock providers only, including a timed outage window ([D-064](docs/decisions/D-064.md)).
+- **Prometheus metrics** on a separate internal port: requests and latency by alias, provider attempts by outcome, breaker state and transitions, fallbacks, rate-limit decisions, tokens and cost, with no tenant, key or request id in any label ([D-126](docs/decisions/D-126.md) to [D-128](docs/decisions/D-128.md)). Compose runs a Prometheus that scrapes it, with its UI on `127.0.0.1:9090`.
 
 ## Design decisions
 
@@ -155,7 +159,8 @@ The full list is in [docs/RESULTS.md](docs/RESULTS.md#known-limitations). In sho
 - **Injected failures are fast and clean.** Real outages are often slow timeouts, which would change both success rates and latency.
 - **One worker.** Breakers and fault windows are per process, so the tests ran one uvicorn process; more workers would raise throughput but split them.
 - **The second provider was always healthy** in the fallback tests, which is the best case for fallback.
-- **Spend caps, request coalescing and metrics are not built**; they were stretch goals ([D-031](docs/decisions/D-031.md)).
+- **Metrics are per process**, like the breakers: the image runs one worker, and several workers would need prometheus-client's multiprocess mode, which is not built ([D-130](docs/decisions/D-130.md)).
+- **Spend caps and request coalescing are not built**; they are stretch goals ([D-031](docs/decisions/D-031.md)).
 
 ## How this was built
 
@@ -176,10 +181,12 @@ src/llmgateway/
   streaming.py                SSE responses and client disconnects
   providers/                  Claude, Gemini and mock adapters; SSE decoder
   usage.py, usagestore.py, prices.py, prices.toml   usage and cost
+  metrics.py                  Prometheus metrics and their server
   migrations/                 Alembic migrations
 config/                       alias configs: mock pair, real providers, load test
 tests/                        unit, integration and live tests
 loadtest/                     k6 scripts, run script, report generator
+prometheus/                   the Compose stack's scrape config
 docs/                         RESULTS.md, raw load-test output, USAGE.md
 docs/decisions/               one file per design decision
 scripts/check.ps1             the five checks

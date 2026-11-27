@@ -32,8 +32,11 @@ Key design choices:
 - `redis_url`, `rate_limit_burst`, `rate_limit_per_second` and `max_body_bytes` read the
   limiter's and the body limit's settings the same way (D-105, D-106, D-108): the Redis URL
   is required and never printed; the numbers have defaults and strict ranges.
+- `metrics_port` and `metrics_addr` read the metrics server's settings (D-126): a port from
+  1 to 65535 and an IP address literal, defaulting to 9100 on loopback.
 """
 
+import ipaddress
 import math
 import re
 import tomllib
@@ -401,3 +404,27 @@ def max_body_bytes(environ: Mapping[str, str]) -> int:
     return _whole_number(
         environ, MAX_BODY_ENV, DEFAULT_MAX_BODY_BYTES, MIN_MAX_BODY_BYTES, MAX_MAX_BODY_BYTES
     )
+
+
+# The metrics server's port and address (D-126). Loopback by default, so a gateway run on
+# a host does not put its unauthenticated metrics on the network by accident.
+METRICS_PORT_ENV: Final = "LLMGATEWAY_METRICS_PORT"
+METRICS_ADDR_ENV: Final = "LLMGATEWAY_METRICS_ADDR"
+DEFAULT_METRICS_PORT: Final = 9100
+DEFAULT_METRICS_ADDR: Final = "127.0.0.1"
+
+
+def metrics_port(environ: Mapping[str, str]) -> int:
+    return _whole_number(environ, METRICS_PORT_ENV, DEFAULT_METRICS_PORT, 1, 65_535)
+
+
+def metrics_addr(environ: Mapping[str, str]) -> str:
+    value = environ.get(METRICS_ADDR_ENV)
+    if value is None:
+        return DEFAULT_METRICS_ADDR
+    # An address literal only: a host name would make startup depend on DNS.
+    try:
+        ipaddress.ip_address(value)
+    except ValueError:
+        raise ConfigError(f"{METRICS_ADDR_ENV} must be an IPv4 or IPv6 address") from None
+    return value

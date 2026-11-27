@@ -29,6 +29,9 @@ Key design choices:
 - A cache hit is reported like an attempt, with `cache_hit` set, and costs 0 without
   asking the price table: it made no provider call (D-012, D-113). Its counts are the
   cached answer's, not tokens billed.
+- With `metrics` (D-127), the meter adds each record's provider-reported counts and cost to
+  the tokens and cost counters, never the D-101 estimate and never a cache hit's, and the
+  queue's depth is read when Prometheus scrapes. A metric never raises (D-130).
 - `aclose` drains the queue for a few seconds at shutdown, then gives up and says how
   many records were lost. Records still queued when the process dies are lost too, so
   spend summed from the table is a lower bound whenever a drop or failure was logged.
@@ -44,6 +47,7 @@ from datetime import UTC, datetime
 from typing import Literal, Protocol
 
 from llmgateway.auth import Principal
+from llmgateway.metrics import Metrics
 from llmgateway.prices import PriceTable
 from llmgateway.schema import Usage
 
@@ -136,6 +140,7 @@ class UsageRecorder:
         write_timeout: float = 5.0,
         drain_timeout: float = 5.0,
         wall_clock: Callable[[], float] = time.time,
+        metrics: Metrics | None = None,
     ) -> None:
         self._store = store
         self._prices = prices
@@ -149,6 +154,10 @@ class UsageRecorder:
         self._dropped = 0
         self._closing = False
         self._closed = False
+        self._metrics = metrics
+        if metrics is not None:
+            # Read on the metrics server's thread at scrape time: only a deque's length (D-130).
+            metrics.watch_queue(self._queue.qsize)
 
     def meter(self, *, request_id: str, principal: Principal, alias: str) -> Meter:
         """The meter for one request: it turns each attempt into a queued record."""
@@ -166,6 +175,14 @@ class UsageRecorder:
                     attempt.provider_type, attempt.model, usage, recorded_at.date()
                 )
             )
+            if self._metrics is not None and usage is not None and not attempt.cache_hit:
+                # Billed provider counts only: a hit made no call, and the estimate is no count.
+                self._metrics.usage(
+                    attempt.provider_instance,
+                    usage.input_tokens,
+                    usage.output_tokens,
+                    cost if cost is not None else 0,
+                )
             self.record(
                 UsageRecord(
                     recorded_at=recorded_at,

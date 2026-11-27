@@ -80,6 +80,12 @@ Key design choices:
   through `ServedStream.mark_delivered`, 0 if it stopped before its first event (D-101).
   A meter that raises is logged by class name and ignored: accounting never costs the
   client its answer.
+- With `metrics` (D-127), every adapter call whose outcome the provider decided counts once
+  in `gateway_provider_attempts_total`, in the same place as its usage report, with or
+  without a meter; an abandoned one does not. Each move counts in
+  `gateway_fallbacks_total` beside its `fallback_taken` line, and every breaker sets its
+  state gauge at build and on each change, with one count per change in the transitions
+  counter. A metric never raises (D-130).
 - The router owns its adapters: `aclose()` closes each one once, on app shutdown.
 """
 
@@ -104,6 +110,7 @@ from llmgateway.config import (
     MockProviderConfig,
     parse_faults,
 )
+from llmgateway.metrics import Metrics, outcome_of
 from llmgateway.providers.base import (
     ProviderAdapter,
     ProviderAuthError,
@@ -230,15 +237,21 @@ class _Report:
     route: Route
     stream: bool
     attempt: int
+    metrics: Metrics | None = None
 
     def success(self, usage: Usage) -> None:
+        if self.metrics is not None:
+            self.metrics.attempt(self.route.provider, "success")
         self._send("success", None, None, usage, None)
 
     # `delivered` is the characters sent to the client: None when not streaming (D-101).
     def failed(self, error: ProviderError, usage: Usage | None, delivered: int | None) -> None:
+        if self.metrics is not None:
+            self.metrics.attempt(self.route.provider, outcome_of(error))
         self._send("failed", error.reason, error.status, usage, delivered)
 
     def abandoned(self, reason: str, usage: Usage | None, delivered: int | None) -> None:
+        # Not an attempt outcome: no provider decided it (D-127). Its usage row still exists.
         self._send("abandoned", reason, None, usage, delivered)
 
     def _send(
@@ -476,6 +489,7 @@ class Router:
         clock: Clock = time.monotonic,
         random: RandomSource | None = None,
         wall_clock: Clock = time.time,
+        metrics: Metrics | None = None,
     ) -> None:
         if not aliases:
             raise ValueError("a router needs at least one alias")
@@ -491,14 +505,31 @@ class Router:
         # Jitter only, not security; the router owns its generator (D-050).
         self._random = random if random is not None else Random().random  # noqa: S311
         limits = breaker_policy if breaker_policy is not None else BreakerPolicy()
+        self._metrics = metrics
         # Keyed by instance, so aliases sharing an instance share its breaker (D-055).
-        self._breakers = {
-            route.provider: CircuitBreaker(
-                route.provider, limits, clock=clock, wall_clock=wall_clock
-            )
-            for entries in routes.values()
-            for route in entries
-        }
+        self._breakers: dict[str, CircuitBreaker] = {}
+        for entries in routes.values():
+            for route in entries:
+                if route.provider not in self._breakers:
+                    self._breakers[route.provider] = self._new_breaker(
+                        route.provider, limits, clock, wall_clock
+                    )
+
+    def _new_breaker(
+        self, provider: str, limits: BreakerPolicy, clock: Clock, wall_clock: Clock
+    ) -> CircuitBreaker:
+        metrics = self._metrics
+        if metrics is None:
+            return CircuitBreaker(provider, limits, clock=clock, wall_clock=wall_clock)
+        # The gauge reads 0 from the start, and every change sets it and counts (D-127).
+        metrics.breaker_built(provider)
+
+        def changed(before: str, after: str) -> None:
+            metrics.breaker_moved(provider, before, after)
+
+        return CircuitBreaker(
+            provider, limits, clock=clock, wall_clock=wall_clock, on_change=changed
+        )
 
     @property
     def policy(self) -> RetryPolicy:
@@ -602,6 +633,8 @@ class Router:
                 if is_disconnected is not None and await is_disconnected():
                     raise ClientDisconnected("client disconnected")
                 self._log_fallback(request_id, alias, left[0], left[1], route)
+                if self._metrics is not None:
+                    self._metrics.fallback(alias, left[0].provider, route.provider)
             try:
                 return await try_entry(route, limit)
             except ProviderError as error:
@@ -671,7 +704,7 @@ class Router:
                     "router: circuit open", retry_after_seconds=breaker.retry_after()
                 )
             attempt += 1
-            report = _Report(meter, request_id, route, stream, attempt)
+            report = _Report(meter, request_id, route, stream, attempt, self._metrics)
             outcome = await attempt_once(route, routed, deadline, breaker, permit, report)
             if not isinstance(outcome, ProviderError):
                 return outcome
@@ -874,6 +907,7 @@ def build_router(
     policy: RetryPolicy | None = None,
     breaker_policy: BreakerPolicy | None = None,
     clock: Clock | None = None,
+    metrics: Metrics | None = None,
 ) -> Router:
     """A router over adapters built from the config; raises ConfigError on a missing key.
 
@@ -923,4 +957,5 @@ def build_router(
         breaker_policy=breaker_policy,
         sleep=sleep if sleep is not None else asyncio.sleep,
         clock=timer,
+        metrics=metrics,
     )

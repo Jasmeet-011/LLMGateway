@@ -33,6 +33,8 @@ Key design choices:
   `StreamingResponse` does only after `send` of that frame returned; a send that was
   cancelled, stalled or failed never resumes it. That count is what a stream cut short
   records as delivered (D-101).
+- `first_byte`, when given, is called once, just before the first event's frame goes to the
+  server; the app times `gateway_stream_first_byte_seconds` with it (D-127).
 - asyncio and not anyio: anyio is only a transitive dependency here (D-072).
 """
 
@@ -78,7 +80,12 @@ async def _close_opened(opening: "asyncio.Task[ServedStream]") -> None:
 
 
 async def open_event_stream(
-    gateway: Router, body: ChatRequest, request: Request, *, meter: Meter | None = None
+    gateway: Router,
+    body: ChatRequest,
+    request: Request,
+    *,
+    meter: Meter | None = None,
+    first_byte: Callable[[], None] | None = None,
 ) -> "EventStream":
     """Opens the stream, or raises what the client should see (D-068, D-072).
 
@@ -127,6 +134,7 @@ async def open_event_stream(
         request=request,
         gone=gone,
         send_timeout=gateway.policy.stream_idle_timeout,
+        first_byte=first_byte,
     )
 
 
@@ -138,8 +146,10 @@ class EventStream(StreamingResponse):
         request: Request,
         gone: "asyncio.Future[None]",
         send_timeout: float,
+        first_byte: Callable[[], None] | None = None,
     ) -> None:
         self._served = served
+        self._first_byte = first_byte
         self._request = request
         self._gone = gone
         self._send_timeout = send_timeout
@@ -169,6 +179,10 @@ class EventStream(StreamingResponse):
         failure: StreamError | None = None
         try:
             async for event in self._served:
+                if self._first_byte is not None:
+                    # Once: the first event's frame is the stream's first byte (D-127).
+                    first_byte, self._first_byte = self._first_byte, None
+                    first_byte()
                 if isinstance(event, ProviderStreamEnd):
                     yield _frame(self._end(event))
                 else:
