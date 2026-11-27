@@ -4,7 +4,7 @@ Rules for AI-assisted work on LLMGateway. These apply to every session. Changing
 
 ## Project
 
-LLMGateway is a FastAPI service in front of Claude and Gemini that adds a reliability and cost-control layer: auth, rate limits, cache, timeouts and retries, fallback, and cost tracking; metrics are stretch (D-031). It is a personal systems project, not a product. Scope and milestones live in `PLAN.md`, status in `notes/PROGRESS.md` (a local file, not in the repo), design decisions in `docs/decisions/` (one file per decision, indexed in `DECISIONS.md`), and the request-flow spec in `FLOW.md`.
+LLMGateway is a FastAPI service in front of Claude and Gemini that adds a reliability and cost-control layer: auth, rate limits, cache, timeouts and retries, fallback, cost tracking, and Prometheus metrics, which were stretch (D-031), were built in M19 (D-124) and are part of done since resume bullet 2 names them (D-133). It is a personal systems project, not a product. Scope and milestones live in `PLAN.md`, status in `notes/PROGRESS.md` (a local file, not in the repo), design decisions in `docs/decisions/` (one file per decision, indexed in `DECISIONS.md`), and the request-flow spec in `FLOW.md`.
 
 **Definition of done** (from PLAN.md, "Definition of done"):
 
