@@ -46,7 +46,7 @@ The checks run cheapest first, and each one protects the next: a bad key is refu
 Measured with k6 against mock providers on one laptop ([conditions](docs/RESULTS.md#conditions)):
 
 - **Through a [30 s full outage](docs/RESULTS.md#m8-outage) of one provider, [100%](docs/RESULTS.md#m8-window) of requests were served with fallback on, and [0%](docs/RESULTS.md#m8-window) with it off**, in all three runs of each, at 50 req/s.
-- **The gateway adds [2.0 ms at p95](docs/RESULTS.md#m1-overhead)** (2.02 ms, range 1.81 to 2.11 over three runs) over the same mock called directly, measured in M18, before the gateway had metrics. A rerun with metrics on and Prometheus scraping every 5 s measured [4.28 ms at p95](docs/RESULTS.md#m1-metrics-results) (range 2.87 to 5.66); a control run to find the cause is pending.
+- **The gateway adds about [1 ms at p50](docs/RESULTS.md#m1-control-results)** over the same mock called directly: 0.76 to 1.10 ms across all 12 gateway runs (key cache 10 s) on 2026-11-13 and 2026-11-27, with and without metrics. p95 depended on the machine's state, 2.0 ms on 2026-11-13 and 2.4 to 5.7 ms on 2026-11-27 with or without metrics, so the metrics' cost is below what these runs can detect ([control runs](docs/RESULTS.md#m1-control-results)).
 
 ![Success rate per second with fallback on and off during a 30 s outage of one provider, and each run's breaker state](docs/results/m8-outage.svg)
 
@@ -142,7 +142,7 @@ k6 drove the gateway with auth, the body limit, the rate limiter (its Redis scri
 
 | Measurement | Result |
 | --- | --- |
-| Gateway overhead over the same mock called directly, 50 req/s (M18, without metrics) | p50 1.07 ms [0.93 to 1.10], p95 2.02 ms [1.81 to 2.11] |
+| Gateway overhead over the same mock called directly, 50 req/s, key cache 10 s | about 1 ms at p50: 0.76 to 1.10 ms in all 12 runs (2026-11-13 and 2026-11-27, with and without metrics); p95 2.0 ms on 2026-11-13, 2.4 to 5.7 ms on 2026-11-27 |
 | Throughput, one worker, 50 concurrent clients | 509.3 req/s [489.1 to 537.0], no errors |
 | Cache, 80% repeated prompts | hit p50 2.81 ms [2.23 to 2.94] vs miss p50 24.92 ms [23.78 to 25.43] |
 | 30% injected provider failures, 50 req/s | 97.20% [96.87 to 97.40] successful with fallback off (retries on), 100.00% with fallback on |

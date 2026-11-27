@@ -9,12 +9,12 @@ LLMGateway is a FastAPI service in front of Claude and Gemini that adds a reliab
 **Definition of done** (from PLAN.md, "Definition of done"):
 
 > - Built a FastAPI gateway over the Claude and Gemini APIs that normalizes SSE streaming across providers, with hashed per-key auth in Postgres, an atomic Redis Lua token-bucket rate limiter, and a tenant-scoped response cache.
-> - Added timeouts, jittered retries, a circuit breaker, and pre-first-byte provider fallback; in k6 load tests, served 100% of requests through a 30 s full outage of one provider (0% without fallback), with the gateway adding 2.0 ms at p95.
+> - Added jittered retries, a circuit breaker, pre-first-byte provider fallback and Prometheus metrics; in k6 load tests with injected failures, served 100% of requests through a 30 s full outage of one provider (0% without fallback), adding about 1 ms at p50.
 
-Each number in bullet 2, traced to its row in `docs/RESULTS.md` (D-123):
+Each number in bullet 2, traced to its row in `docs/RESULTS.md` (D-123, D-133):
 
 - **30 s, 100%, 0%:** measurement 8, rows "Inside the window" (fallback on 100.00%, fallback off 0.00%, in all three runs of each) and "Outage of `mock-outage`" (the 60 s to 90 s window).
-- **2.0 ms:** measurement 1, row "Gateway overhead, key cache 10 s": p95 2.02 ms [1.81 to 2.11].
+- **About 1 ms at p50:** measurement 1, p50 overhead at key cache 10 s in every gateway run: row "Gateway overhead, key cache 10 s" (M18, 2026-11-13, no metrics) p50 1.07 ms [0.93 to 1.10]; and in "Measurement 1 with metrics on (M19)" (2026-11-27), C (metrics, 5 s scrape) 0.87 [0.80 to 0.95], A (no metrics code) 0.81 [0.78 to 0.86], B (metrics, no scrape) 0.88 [0.76 to 0.92]. All twelve per-repetition values are 0.76 to 1.10 ms.
 
 Concretely, done is D-031's list, quoted in PLAN.md: everything the two resume bullets need is merged (Claude and Gemini adapters, normalized SSE streaming, hashed API keys in Postgres, the Redis Lua rate limiter, the tenant-scoped response cache, timeouts and retries with jittered backoff, the circuit breaker, pre-first-byte provider fallback, and a k6 load test with failure injection whose results are in `docs/RESULTS.md`), plus token and cost accounting, Docker Compose, CI, and the README.
 

@@ -130,8 +130,8 @@ One line per entry, linking to its file, with what superseded it. Lines added be
 - [D-120](docs/decisions/D-120.md) Definitions: a successful response, latency, gateway overhead, and measurement 4's A and B
 - [D-121](docs/decisions/D-121.md) The run protocol: pre-registered runs in a fixed order, three repetitions, median and range, no quiet reruns (amended after the first pass: the laptop went into standby, 27 runs rerun, a standby guard in the runner)
 - [D-122](docs/decisions/D-122.md) Analysis: `lgwload`, standard library only; the accounting cross-check; measurement 8's chart (amended: k6's own messages; requests refused before auth, the first pass's tables, power events)
-- [D-123](docs/decisions/D-123.md) Resume bullet 2 cites measurement 8, not measurement 4's A and B
-- [D-124](docs/decisions/D-124.md) Prometheus metrics leave the stretch list and become milestone M19; the definition of done does not change (amends D-031)
+- [D-123](docs/decisions/D-123.md) Resume bullet 2 cites measurement 8, not measurement 4's A and B (its wording and 2.0 ms at p95 superseded by D-133)
+- [D-124](docs/decisions/D-124.md) Prometheus metrics leave the stretch list and become milestone M19; the definition of done does not change (amends D-031) (its "outside the definition of done" superseded by D-133)
 - [D-125](docs/decisions/D-125.md) prometheus-client 0.26.0, and the Prometheus server image v3.16.0, both under the age floor
 - [D-126](docs/decisions/D-126.md) `/metrics` is served by prometheus-client's own threaded HTTP server on a separate port, started in the lifespan; +
 
@@ -142,7 +142,8 @@ One line per entry, linking to its file, with what superseded it. Lines added be
 - [D-130](docs/decisions/D-130.md) Metrics are per process; multiprocess mode is not built; +
 
 - [D-131](docs/decisions/D-131.md) Prometheus in Compose: scrapes the api on the Compose network every 5 s; its UI on 127.0.0.1:9090 only; the metrics port is not published
-- [D-132](docs/decisions/D-132.md) Measurement 1 again with metrics on: nine pre-registered runs in their own catalog, the same protocol, and a fixed rule for the resume figure (amended before code: smoke runs listed per catalog; M18's outputs first, a missing metrics run stops the report; amended after the runs: control variants A and B, pre-registered)
+- [D-132](docs/decisions/D-132.md) Measurement 1 again with metrics on: nine pre-registered runs in their own catalog, the same protocol, and a fixed rule for the resume figure (amended before code: smoke runs listed per catalog; M18's outputs first, a missing metrics run stops the report; amended after the runs: control variants A and B, pre-registered; amended after the control: the published figure moves to p50)
+- [D-133](docs/decisions/D-133.md) Resume bullet 2 names Prometheus metrics and cites about 1 ms at p50 (supersedes D-123's wording of bullet 2)
 
 ## Entry format
 

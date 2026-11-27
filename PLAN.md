@@ -9,12 +9,12 @@ A FastAPI gateway in front of Claude and Gemini that adds reliability and cost c
 The two resume bullets define done (D-031). The owner's text, verbatim:
 
 > - Built a FastAPI gateway over the Claude and Gemini APIs that normalizes SSE streaming across providers, with hashed per-key auth in Postgres, an atomic Redis Lua token-bucket rate limiter, and a tenant-scoped response cache.
-> - Added timeouts, jittered retries, a circuit breaker, and pre-first-byte provider fallback; in k6 load tests, served 100% of requests through a 30 s full outage of one provider (0% without fallback), with the gateway adding 2.0 ms at p95.
+> - Added jittered retries, a circuit breaker, pre-first-byte provider fallback and Prometheus metrics; in k6 load tests with injected failures, served 100% of requests through a 30 s full outage of one provider (0% without fallback), adding about 1 ms at p50.
 
-Each number in bullet 2, traced to its row in [docs/RESULTS.md](docs/RESULTS.md) (D-123):
+Each number in bullet 2, traced to its row in [docs/RESULTS.md](docs/RESULTS.md) (D-123, D-133):
 
 - **30 s, 100%, 0%:** measurement 8, the outage of `mock-outage` from 60 s to 90 s at 50 req/s, three runs with fallback on and three with it off. The [Inside the window](docs/RESULTS.md#m8-window) row: fallback on 100.00% and fallback off 0.00%, in all three runs of each. In the [whole run](docs/RESULTS.md#m8-outage), fallback on was 100.00% [100.00 to 100.00].
-- **2.0 ms:** measurement 1. The [gateway overhead, key cache 10 s](docs/RESULTS.md#m1-overhead) row: p95 2.02 ms [1.81 to 2.11], the median of three repetitions at 50 req/s, measured against the same mock called directly.
+- **About 1 ms at p50:** measurement 1, the p50 overhead at key cache 10 s, at 50 req/s, against the same mock called directly, in all twelve gateway runs: the [gateway overhead, key cache 10 s](docs/RESULTS.md#m1-overhead) row (M18, 2026-11-13, no metrics), p50 1.07 ms [0.93 to 1.10]; and the [metrics-on runs](docs/RESULTS.md#m1-metrics-results) and [control runs](docs/RESULTS.md#m1-control-results) of 2026-11-27: C (metrics, 5 s scrape) 0.87 [0.80 to 0.95], A (no metrics code) 0.81 [0.78 to 0.86], B (metrics, no scrape) 0.88 [0.76 to 0.92]. All twelve per-repetition values are 0.76 to 1.10 ms. p95 was 2.02 ms on 2026-11-13 and 2.41 to 5.66 ms per repetition on 2026-11-27, with or without metrics (D-133).
 
 D-031, verbatim: "The project is done when everything the two resume bullets need is merged: Claude and Gemini adapters, normalized SSE streaming, hashed API keys in Postgres, the Redis Lua rate limiter, the tenant-scoped response cache, timeouts and retries with jittered backoff, the circuit breaker, pre-first-byte provider fallback, and a k6 load test with failure injection whose results are in `docs/RESULTS.md`. Also required: token and cost accounting, Docker Compose, CI, and the README."
 
