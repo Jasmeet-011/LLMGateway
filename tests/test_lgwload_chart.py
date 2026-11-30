@@ -980,3 +980,253 @@ def test_the_real_data_chart_has_no_script_no_href_and_no_external_address() -> 
     assert "http://" not in without_namespace
     assert "https://" not in without_namespace
     assert parse(svg).tag == f"{{{SVG_NS}}}svg"
+
+
+# --- the window legend and the annotation's leader (D-122, owner's change after the M19 look) ---
+#
+# The builder's spec:
+#
+# - exactly one `<text data-role="window-legend">` reading `outage, A to B s`, A the window start
+#   and B the window end, each written without trailing zeros (60, 90, 0, 2.5, 4.25); the words
+#   "fault window" no longer appear anywhere;
+# - inside `<g data-role="annotation">`, exactly one `<line data-role="annotation-leader">`,
+#   vertical, short (0 < length <= 40), at the chart's x for T = window start + D, D the displayed
+#   delay (the one figure, or the low end of a range, read back from the one-decimal text), so the
+#   real data gives T = 60.2, not 60.237; no annotation means no leader anywhere.
+#
+# The x scale: LEFT + T / span * (WIDTH - LEFT - RIGHT), span the largest of the window end, the
+# longest run's seconds and the latest breaker time.
+
+LEADER_MAX_LENGTH = 40.0
+X_TOLERANCE = 0.01
+
+
+def legends(svg: str) -> list[ET.Element]:
+    return [e for e in elements(svg, "text") if e.get("data-role") == "window-legend"]
+
+
+def legend_text(svg: str) -> str:
+    [legend] = legends(svg)
+    return text_of(legend)
+
+
+def all_leaders(svg: str) -> list[ET.Element]:
+    return [e for e in elements(svg, "line") if e.get("data-role") == "annotation-leader"]
+
+
+def leaders_in_annotation(svg: str) -> list[ET.Element]:
+    [annotation] = annotations(svg)
+    return [
+        e
+        for e in annotation.iter()
+        if local(e.tag) == "line" and e.get("data-role") == "annotation-leader"
+    ]
+
+
+def number(element: ET.Element, name: str) -> float:
+    value = element.get(name)
+    assert value is not None, f"{name} is missing on {element.attrib}"
+    return float(value)
+
+
+def plot_x(t: float, span: float) -> float:
+    plot_width = chart_module.WIDTH - chart_module.LEFT - chart_module.RIGHT
+    return chart_module.LEFT + t / span * plot_width
+
+
+def leader_x(svg: str) -> float:
+    [leader] = leaders_in_annotation(svg)
+    assert number(leader, "x1") == pytest.approx(number(leader, "x2"), abs=X_TOLERANCE)
+    return number(leader, "x1")
+
+
+# the legend
+
+
+def test_the_real_data_window_legend_reads_outage_60_to_90_s() -> None:
+    assert legend_text(render_long(real_data_runs())) == "outage, 60 to 90 s"
+
+
+def test_there_is_exactly_one_window_legend_however_many_runs_and_lanes() -> None:
+    assert len(legends(render_long(real_data_runs()))) == 1
+    assert len(legends(render([run("a", "on"), run("b", "off"), run("c", "on")]))) == 1
+
+
+def test_there_is_one_window_legend_even_when_there_is_no_annotation() -> None:
+    svg = render([run("on-1", "on"), run("off-1", "off")])
+    assert annotations(svg) == []
+    assert len(legends(svg)) == 1
+
+
+@pytest.mark.parametrize(
+    ("start", "length", "expected"),
+    [
+        (60.0, 30.0, "outage, 60 to 90 s"),
+        (2.0, 2.0, "outage, 2 to 4 s"),
+        (0.0, 1.0, "outage, 0 to 1 s"),
+        (2.5, 1.75, "outage, 2.5 to 4.25 s"),
+        (0.5, 0.25, "outage, 0.5 to 0.75 s"),
+        (10.0, 0.5, "outage, 10 to 10.5 s"),
+    ],
+)
+def test_the_legend_writes_the_window_ends_without_trailing_zeros(
+    start: float, length: float, expected: str
+) -> None:  # failure path (a mutated format such as "60.00" fails here)
+    assert legend_text(render([run("a", "on", LONG)], start, length)) == expected
+
+
+def test_the_old_fault_window_wording_is_gone_from_the_whole_svg() -> None:  # failure path
+    for svg in (
+        render_long(real_data_runs()),
+        render([run("on-1", "on"), run("off-1", "off")]),
+        render([run("on-1", "on", breaker=[(2.2, "open")])], 2.0, 2.0),
+    ):
+        assert "fault window" not in svg.lower()
+        # Not a raw substring test: "30.00" is inside the 0% gridline's y of "330.00".
+        assert "60.00 s" not in svg
+        assert "30.00 s" not in svg
+        for text in elements(svg, "text"):
+            assert "60.00" not in text_of(text)
+            assert "30.00" not in text_of(text)
+
+
+def test_the_legend_follows_the_window_arguments() -> None:
+    runs = [run("a", "on", LONG)]
+    assert legend_text(render(runs, 60.0, 30.0)) != legend_text(render(runs, 59.0, 30.0))
+    assert legend_text(render(runs, 60.0, 30.0)) != legend_text(render(runs, 60.0, 20.0))
+
+
+# the leader
+
+
+def test_the_real_data_has_exactly_one_leader_inside_the_annotation() -> None:
+    svg = render_long(real_data_runs())
+    assert len(leaders_in_annotation(svg)) == 1
+    assert len(all_leaders(svg)) == 1
+
+
+def test_the_real_data_leader_is_at_60_2_s_not_at_the_unrounded_60_237_s() -> None:  # failure path
+    svg = render_long(real_data_runs())
+    assert annotation_text(svg) == "breaker opens 0.2 s in"
+    # span: the longest run's 150 seconds; 60.237 would be 0.19 px to the right of 60.2.
+    assert leader_x(svg) == pytest.approx(plot_x(60.2, 150.0), abs=X_TOLERANCE)
+    assert leader_x(svg) != pytest.approx(plot_x(60.237, 150.0), abs=X_TOLERANCE)
+    assert leader_x(svg) != pytest.approx(plot_x(60.0, 150.0), abs=X_TOLERANCE)
+
+
+def test_the_leader_is_vertical_with_some_length_and_short() -> None:
+    [leader] = leaders_in_annotation(render_long(real_data_runs()))
+    assert number(leader, "x1") == pytest.approx(number(leader, "x2"), abs=X_TOLERANCE)
+    length = abs(number(leader, "y2") - number(leader, "y1"))
+    assert length > 0
+    assert length <= LEADER_MAX_LENGTH
+
+
+def test_the_leader_is_at_the_start_of_the_outage_when_the_open_is_at_the_start() -> None:
+    svg = render([run("on-1", "on", breaker=[(2.0, "open")])], 2.0, 2.0)
+    assert annotation_text(svg) == "breaker opens 0.0 s in"
+    assert leader_x(svg) == pytest.approx(plot_x(2.0, 5.0), abs=X_TOLERANCE)
+
+
+def test_one_run_puts_the_leader_at_the_window_start_plus_the_displayed_delay() -> None:
+    svg = render([run("on-1", "on", breaker=[(4.3, "open")])], 2.0, 2.0)
+    assert annotation_text(svg) == "breaker opens 2.3 s in"
+    assert leader_x(svg) == pytest.approx(plot_x(4.3, 5.0), abs=X_TOLERANCE)
+
+
+def test_delays_that_format_the_same_put_the_leader_at_the_one_displayed_figure() -> None:
+    # failure path: 2.21 and 2.24 both read "0.2"; the leader is at 2.2, not at either open.
+    runs = [
+        run("on-1", "on", breaker=[(2.21, "open")]),
+        run("off-1", "off", breaker=[(2.24, "open")]),
+    ]
+    svg = render(runs)
+    assert annotation_text(svg) == "breaker opens 0.2 s in"
+    assert leader_x(svg) == pytest.approx(plot_x(2.2, 5.0), abs=X_TOLERANCE)
+
+
+def test_a_delay_is_rounded_to_one_decimal_before_the_leader_is_placed() -> None:  # failure path
+    svg = render([run("on-1", "on", breaker=[(2.27, "open")])])
+    assert annotation_text(svg) == "breaker opens 0.3 s in"
+    assert leader_x(svg) == pytest.approx(plot_x(2.3, 5.0), abs=X_TOLERANCE)
+
+
+def test_a_range_of_delays_puts_the_leader_at_the_low_end() -> None:  # failure path
+    runs = [
+        run("on-1", "on", breaker=[(2.4, "open")]),
+        run("on-2", "on", breaker=[(2.2, "open")]),
+        run("off-1", "off", breaker=[(2.3, "open")]),
+    ]
+    svg = render(runs)
+    assert annotation_text(svg).endswith("0.2 to 0.4 s in")
+    assert leader_x(svg) == pytest.approx(plot_x(2.2, 5.0), abs=X_TOLERANCE)
+    assert leader_x(svg) != pytest.approx(plot_x(2.4, 5.0), abs=X_TOLERANCE)
+
+
+def test_the_leader_follows_the_window_start() -> None:
+    runs = [run("on-1", "on", LONG, trip(60.2, 90.2, 90.3))]
+    expected = plot_x(60.2, 150.0)
+    assert leader_x(render(runs, 60.0, 30.0)) == pytest.approx(expected, abs=X_TOLERANCE)
+    # Start 59: the delay is 1.2 s and the leader is at 59 + 1.2 = 60.2 s again, not at 59 s.
+    assert leader_x(render(runs, 59.0, 30.0)) == pytest.approx(expected, abs=X_TOLERANCE)
+
+
+def test_the_leader_x_uses_the_window_end_as_the_span_when_it_is_the_largest() -> None:
+    # Five seconds of data, an outage at 60 to 90 s: the axis runs to 90 s.
+    svg = render([run("on-1", "on", FULL, [(60.2, "open")])], 60.0, 30.0)
+    assert leader_x(svg) == pytest.approx(plot_x(60.2, 90.0), abs=X_TOLERANCE)
+
+
+def test_the_leader_x_uses_the_latest_breaker_time_as_the_span_when_it_is_the_largest() -> None:
+    runs = [run("on-1", "on", FULL, [(2.2, "open"), (3000.0, "closed")])]
+    svg = render(runs, 2.0, 2.0)
+    assert leader_x(svg) == pytest.approx(plot_x(2.2, 3000.0), abs=X_TOLERANCE)
+
+
+def test_the_only_line_in_the_annotation_is_its_leader() -> None:
+    svg = render_long(real_data_runs())
+    [annotation] = annotations(svg)
+    inside = [e for e in annotation.iter() if local(e.tag) == "line"]
+    assert len(inside) == 1
+    assert inside[0].get("data-role") == "annotation-leader"
+    assert len(all_leaders(svg)) == 1
+
+
+# no annotation, no leader
+
+
+def test_there_is_no_leader_when_no_run_has_any_breaker_entry() -> None:  # failure path
+    svg = render([run("on-1", "on"), run("off-1", "off")])
+    assert annotations(svg) == []
+    assert all_leaders(svg) == []
+
+
+def test_there_is_no_leader_when_the_only_open_is_before_the_window_start() -> None:  # failure path
+    svg = render([run("on-1", "on", breaker=[(1.0, "open"), (1.5, "closed")])], 2.0, 2.0)
+    assert annotations(svg) == []
+    assert all_leaders(svg) == []
+
+
+def test_there_is_no_leader_when_after_the_start_there_are_only_other_states() -> None:  # failure
+    svg = render([run("on-1", "on", breaker=[(2.5, "half_open"), (2.6, "closed")])])
+    assert annotations(svg) == []
+    assert all_leaders(svg) == []
+
+
+# the old guarantees hold with the new elements
+
+
+def test_the_chart_with_a_leader_and_legend_is_the_same_bytes_for_the_same_input() -> None:
+    assert render_long(real_data_runs()) == render_long(real_data_runs())
+    assert len(all_leaders(render_long(real_data_runs()))) == 1
+
+
+def test_the_chart_with_a_leader_has_no_script_no_href_and_no_external_address() -> None:
+    svg = render_long(real_data_runs())
+    assert len(all_leaders(svg)) == 1
+    lowered = svg.lower()
+    assert "<script" not in lowered
+    assert "href" not in lowered
+    without_namespace = svg.replace('xmlns="http://www.w3.org/2000/svg"', "")
+    assert "http://" not in without_namespace
+    assert "https://" not in without_namespace

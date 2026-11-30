@@ -24,7 +24,8 @@ Key design choices:
   change, in whole ms) and, when even the longest would draw under 1 px, a note that it is not
   visible at this scale. A legend entry for a band nobody can see would otherwise look missing.
 - One annotation at the window's start: how long after it each run's breaker opened, to one
-  decimal, as one figure when every run rounds the same and as a range otherwise.
+  decimal, as one figure when every run rounds the same and as a range otherwise, with a short
+  tick at the time it names (a range's low end).
 - Deterministic: numbers are formatted to two decimals and nothing depends on time or order of
   dictionaries, so the same input gives the same bytes.
 """
@@ -70,6 +71,11 @@ def _attr(value: str) -> str:
 
 def _n(value: float) -> str:
     return f"{value:.2f}"
+
+
+def _short(value: float) -> str:
+    """Two decimals at most, without trailing zeros: 60.0 is "60", 4.25 stays "4.25"."""
+    return f"{value:.2f}".rstrip("0").rstrip(".")
 
 
 def _segments(seconds: Sequence[Second]) -> list[list[Second]]:
@@ -199,8 +205,8 @@ def outage_svg(
         f'<rect x="{legend_x}" y="37" width="22" height="14" fill="{WINDOW_FILL}" stroke="{GRID}"/>'
     )
     out.append(
-        f'<text x="{legend_x + 28}" y="48" fill="{TEXT_SECONDARY}">fault window '
-        f"({_n(window_start_s)} s + {_n(window_length_s)} s)</text>"
+        f'<text data-role="window-legend" x="{legend_x + 28}" y="48" fill="{TEXT_SECONDARY}">'
+        f"outage, {_short(window_start_s)} to {_short(window_start_s + window_length_s)} s</text>"
     )
 
     out.append(
@@ -264,9 +270,15 @@ def outage_svg(
     if delays:
         low, high = f"{min(delays):.1f}", f"{max(delays):.1f}"
         when = low if low == high else f"{low} to {high}"
+        # A short tick at the displayed delay (the range's low end), the label just right of it.
+        leader_x = x(window_start_s + float(low))
+        label_y = y(0.62)
         out.append(
-            f'<g data-role="annotation"><text x="{_n(x(window_start_s) + 12)}" '
-            f'y="{_n(y(0.62))}" fill="{TEXT}">breaker opens {when} s in</text></g>'
+            f'<g data-role="annotation">'
+            f'<line data-role="annotation-leader" x1="{_n(leader_x)}" y1="{_n(label_y - 12)}" '
+            f'x2="{_n(leader_x)}" y2="{_n(label_y + 4)}" stroke="{TEXT}" stroke-width="1.5"/>'
+            f'<text x="{_n(leader_x + 6)}" y="{_n(label_y)}" fill="{TEXT}">'
+            f"breaker opens {when} s in</text></g>"
         )
 
     half_open = "half-open (light band)"
