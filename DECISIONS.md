@@ -129,7 +129,7 @@ One line per entry, linking to its file, with what superseded it. Lines added be
 - [D-119](docs/decisions/D-119.md) The load-test stack: Compose overrides, one worker, a load-test config, limits above the test rate, a fresh key per run
 - [D-120](docs/decisions/D-120.md) Definitions: a successful response, latency, gateway overhead, and measurement 4's A and B
 - [D-121](docs/decisions/D-121.md) The run protocol: pre-registered runs in a fixed order, three repetitions, median and range, no quiet reruns (amended after the first pass: the laptop went into standby, 27 runs rerun, a standby guard in the runner)
-- [D-122](docs/decisions/D-122.md) Analysis: `lgwload`, standard library only; the accounting cross-check; measurement 8's chart (amended: k6's own messages; requests refused before auth, the first pass's tables, power events)
+- [D-122](docs/decisions/D-122.md) Analysis: `lgwload`, standard library only; the accounting cross-check; measurement 8's chart (amended: k6's own messages; requests refused before auth, the first pass's tables, power events; the outage chart's breaker panel: the primary's breaker, shared lanes, half-open length, opening annotation)
 - [D-123](docs/decisions/D-123.md) Resume bullet 2 cites measurement 8, not measurement 4's A and B (its wording and 2.0 ms at p95 superseded by D-133)
 - [D-124](docs/decisions/D-124.md) Prometheus metrics leave the stretch list and become milestone M19; the definition of done does not change (amends D-031) (its "outside the definition of done" superseded by D-133)
 - [D-125](docs/decisions/D-125.md) prometheus-client 0.26.0, and the Prometheus server image v3.16.0, both under the age floor

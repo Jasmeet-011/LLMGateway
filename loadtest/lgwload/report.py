@@ -37,6 +37,8 @@ from lgwload.stats import spread
 
 WINDOW_START_S = 60.0
 WINDOW_LENGTH_S = 30.0
+# The instance the outage takes down; the chart draws only its breaker (D-122, amended).
+OUTAGE_INSTANCE = "mock-outage"
 BURST_CAPACITY = 20
 REFILL_PER_SECOND = 1.0
 M2_SECONDS = 60.0
@@ -523,10 +525,14 @@ def chart(summary: dict[str, Any]) -> str:
                 label=info["used"],
                 variant="off" if "-off-" in rid else "on",
                 seconds=seconds,
-                breaker=[(e["at_s"], e["to_state"]) for e in info["breaker"]],
+                breaker=[
+                    (e["at_s"], e["to_state"])
+                    for e in info["breaker"]
+                    if e["provider"] == OUTAGE_INSTANCE
+                ],
             )
         )
-    return outage_svg(runs, WINDOW_START_S, WINDOW_LENGTH_S)
+    return outage_svg(runs, WINDOW_START_S, WINDOW_LENGTH_S, primary=OUTAGE_INSTANCE)
 
 
 def _write(results: Path, summary: dict[str, Any], suffix: str) -> None:

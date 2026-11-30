@@ -26,6 +26,8 @@ Where the spec leaves a detail open, the tests accept either reading (for exampl
 
 import json
 import re
+import xml.etree.ElementTree as ET
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -477,6 +479,67 @@ def test_the_first_pass_chart_is_an_svg_drawn_from_the_first_passs_records(tmp_p
 def test_without_reruns_the_usual_chart_is_still_written(tmp_path: Path) -> None:
     results = generate(make_repo(tmp_path))
     assert (results / "m8-outage.svg").read_text(encoding="utf-8").startswith("<svg")
+
+
+# --- the chart's breaker panel is the primary provider's (D-122, the panel amendment) ---------
+
+EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
+
+
+def breaker_log_line(at_ms_after_t0: int, provider: str, from_state: str, to_state: str) -> str:
+    moment = EPOCH + timedelta(milliseconds=T0 + at_ms_after_t0)
+    return (
+        "2026-11-13T21:07:30.568+00:00 WARNING llmgateway.breaker breaker_state_change "
+        f"ts={moment.isoformat(timespec='milliseconds')} provider={provider} "
+        f"from={from_state} to={to_state} reason=failure_threshold"
+    )
+
+
+def repo_with_breaker_lines(tmp_path: Path, lines: list[str]) -> Path:
+    repo = make_repo(tmp_path)
+    api_log = repo / "docs" / "results" / "raw" / "m8-on-r1" / "api.log"
+    existing = api_log.read_text(encoding="utf-8")
+    api_log.write_text(existing + "\n".join(lines) + "\n", encoding="utf-8")
+    return repo
+
+
+def test_the_chart_passes_the_outage_instance_as_the_primary(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[dict[str, Any]] = []
+
+    def spy(runs: Any, window_start_s: float, window_length_s: float, **kwargs: Any) -> str:
+        calls.append(kwargs)
+        return "<svg/>"
+
+    monkeypatch.setattr(report, "outage_svg", spy)
+    summary = report.build(make_repo(tmp_path))
+    report.chart(summary)
+    assert calls == [{"primary": "mock-outage"}]
+
+
+def test_the_chart_draws_only_the_primary_providers_breaker_events(tmp_path: Path) -> None:
+    repo = repo_with_breaker_lines(
+        tmp_path,
+        [
+            breaker_log_line(500, "mock-outage", "closed", "open"),
+            breaker_log_line(700, "mock-other", "closed", "open"),
+            breaker_log_line(800, "mock-other", "open", "half_open"),
+        ],
+    )
+    root = ET.fromstring(report.chart(report.build(repo)))  # noqa: S314 - our own output
+    markers = [e for e in root.iter() if e.get("data-role") == "breaker"]
+    assert [(m.get("data-run"), m.get("data-to")) for m in markers] == [("m8-on-r1", "open")]
+
+
+def test_a_measurement_8_run_with_breaker_events_only_of_another_provider_has_no_marker(
+    tmp_path: Path,
+) -> None:  # failure path
+    repo = repo_with_breaker_lines(
+        tmp_path, [breaker_log_line(500, "mock-other", "closed", "open")]
+    )
+    root = ET.fromstring(report.chart(report.build(repo)))  # noqa: S314 - our own output
+    assert [e for e in root.iter() if e.get("data-role") == "breaker"] == []
 
 
 # --- main: the first pass's tables -----------------------------------------------------------

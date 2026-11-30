@@ -18,13 +18,29 @@ point per non-empty second, x grows with the second, and (SVG's y axis points do
 rate has a smaller y.
 
 Written from the spec, before `loadtest/lgwload/chart.py` exists.
+
+The breaker panel (the owner's change after the first M19 look at the chart; the builder's spec):
+
+- `outage_svg(runs, window_start_s, window_length_s, *, primary)`; `primary` is the primary
+  provider instance's name; empty raises `ValueError`.
+- one `<text data-role="breaker-caption">` starting `Breaker of the primary provider (<primary>)`,
+  naming the three states, and, when some half-open entry has a later entry, saying half-open is
+  "one probe call", its duration range in whole milliseconds, and "not visible at this scale"
+  only when the longest would draw narrower than 1 px;
+- breaker lanes `<g data-role="lane" data-label=...>`: one shared lane per variant ("fallback off
+  runs" / "fallback on runs") when it has two or more runs with the same state sequence and
+  times within 0.1 s at every position, otherwise one lane per run, labeled with the run;
+- one `<g data-role="annotation">` "breaker opens X s in" (or "A to B s in") at the outage start,
+  none when no run has an `open` at or after the window start.
 """
 
 import re
 import xml.etree.ElementTree as ET
 from collections.abc import Sequence
+from typing import Any
 
 import pytest
+from lgwload import chart as chart_module
 from lgwload.chart import OutageRun, outage_svg
 from lgwload.measures import Second
 
@@ -53,8 +69,16 @@ def run(
     )
 
 
-def render(runs: Sequence[OutageRun], start: float = 2.0, length: float = 2.0) -> str:
-    return outage_svg(runs, start, length)
+PRIMARY = "mock-outage"
+
+
+def render(
+    runs: Sequence[OutageRun],
+    start: float = 2.0,
+    length: float = 2.0,
+    primary: str = PRIMARY,
+) -> str:
+    return outage_svg(runs, start, length, primary=primary)
 
 
 def parse(svg: str) -> ET.Element:
@@ -299,27 +323,660 @@ def test_a_label_written_into_the_document_cannot_open_an_element() -> None:
 
 def test_no_runs_raises() -> None:
     with pytest.raises(ValueError):
-        outage_svg([], 2.0, 2.0)
+        outage_svg([], 2.0, 2.0, primary=PRIMARY)
 
 
 @pytest.mark.parametrize("length", [0.0, -1.0, -0.001])
 def test_a_window_length_that_is_not_positive_raises(length: float) -> None:
     with pytest.raises(ValueError):
-        outage_svg([run()], 2.0, length)
+        outage_svg([run()], 2.0, length, primary=PRIMARY)
 
 
 @pytest.mark.parametrize("start", [-0.001, -1.0, -60.0])
 def test_a_negative_window_start_raises(start: float) -> None:
     with pytest.raises(ValueError):
-        outage_svg([run()], start, 2.0)
+        outage_svg([run()], start, 2.0, primary=PRIMARY)
 
 
 @pytest.mark.parametrize("variant", ["maybe", "ON", "Off", "", "fallback"])
 def test_a_variant_other_than_on_or_off_raises(variant: str) -> None:
     with pytest.raises(ValueError):
-        outage_svg([run("a", variant)], 2.0, 2.0)
+        outage_svg([run("a", variant)], 2.0, 2.0, primary=PRIMARY)
 
 
 def test_one_bad_variant_among_good_runs_raises() -> None:
     with pytest.raises(ValueError):
-        outage_svg([run("a", "on"), run("b", "sideways")], 2.0, 2.0)
+        outage_svg([run("a", "on"), run("b", "sideways")], 2.0, 2.0, primary=PRIMARY)
+
+
+# --- the breaker panel: whose breaker it is (the primary provider's) ------------------------
+#
+# The panel's helpers. The caption and annotation text is read the way a person reads it: the
+# element's text pieces joined, white space collapsed, so a caption split over `<tspan>`s passes.
+
+
+def text_of(element: ET.Element) -> str:
+    return re.sub(r"\s+", " ", " ".join(element.itertext())).strip()
+
+
+def captions(svg: str) -> list[ET.Element]:
+    return [e for e in elements(svg, "text") if e.get("data-role") == "breaker-caption"]
+
+
+def caption_text(svg: str) -> str:
+    [caption] = captions(svg)
+    return text_of(caption)
+
+
+def annotations(svg: str) -> list[ET.Element]:
+    return [e for e in elements(svg, "g") if e.get("data-role") == "annotation"]
+
+
+def annotation_text(svg: str) -> str:
+    [annotation] = annotations(svg)
+    return text_of(annotation)
+
+
+def lane_elements(svg: str) -> list[ET.Element]:
+    return [e for e in elements(svg, "g") if e.get("data-role") == "lane"]
+
+
+def lane_labels(svg: str) -> list[str | None]:
+    return [lane.get("data-label") for lane in lane_elements(svg)]
+
+
+def lane_runs(svg: str) -> list[tuple[str | None, list[str]]]:
+    """Each lane's label with the sorted run labels of the markers inside it."""
+    out: list[tuple[str | None, list[str]]] = []
+    for lane in lane_elements(svg):
+        markers = [m for m in lane.iter() if m.get("data-role") == "breaker"]
+        out.append((lane.get("data-label"), sorted(m.get("data-run") or "" for m in markers)))
+    return out
+
+
+def trip(open_at: float, half_open_at: float, closed_at: float) -> list[tuple[float, str]]:
+    return [(open_at, "open"), (half_open_at, "half_open"), (closed_at, "closed")]
+
+
+# Long enough that an outage at 60 s with a half-open at 90 s lies on the plot.
+LONG = secs(*[(10, 10)] * 150)
+
+
+def render_long(runs: Sequence[OutageRun], primary: str = PRIMARY) -> str:
+    return render(runs, 60.0, 30.0, primary)
+
+
+def three(
+    variant: str,
+    opens: tuple[float, float, float],
+    half_opens: tuple[float, float, float],
+    closeds: tuple[float, float, float],
+) -> list[OutageRun]:
+    return [
+        run(f"{variant}-{n + 1}", variant, LONG, trip(opens[n], half_opens[n], closeds[n]))
+        for n in range(3)
+    ]
+
+
+def real_data_runs() -> list[OutageRun]:
+    """Measurement 8's six runs as recorded: three off, three on, input order off-1, on-1, ..."""
+    off = [(60.216, 90.216, 90.236), (60.236, 90.235, 90.256), (60.198, 90.216, 90.236)]
+    on = [(60.237, 90.254, 90.274), (60.229, 90.233, 90.253), (60.196, 90.195, 90.216)]
+    runs: list[OutageRun] = []
+    for n in range(3):
+        runs.append(run(f"off-{n + 1}", "off", LONG, trip(*off[n])))
+        runs.append(run(f"on-{n + 1}", "on", LONG, trip(*on[n])))
+    return runs
+
+
+@pytest.mark.parametrize("primary", ["mock-outage", "claude-main", "p"])
+def test_the_caption_starts_by_naming_the_primary_providers_breaker(primary: str) -> None:
+    svg = render([run("on-1", "on", breaker=trip(2.2, 3.0, 3.1))], primary=primary)
+    assert caption_text(svg).startswith(f"Breaker of the primary provider ({primary})")
+
+
+def test_there_is_exactly_one_caption_however_many_runs_and_lanes() -> None:
+    assert len(captions(render_long(real_data_runs()))) == 1
+    assert len(captions(render([run("a", "on"), run("b", "off")]))) == 1
+
+
+def test_there_is_exactly_one_caption_when_no_run_has_a_breaker_entry() -> None:
+    assert len(captions(render([run("on-1", "on"), run("off-1", "off")]))) == 1
+
+
+def test_the_caption_names_the_three_states_and_how_each_is_drawn() -> None:
+    text = caption_text(render([run("on-1", "on", breaker=trip(2.2, 3.0, 3.1))]))
+    assert "open (dark band)" in text
+    assert "half-open (light band" in text
+    assert "closed (no band)" in text
+
+
+def test_a_primary_with_markup_characters_survives_as_text_in_the_caption() -> None:
+    svg = render([run("on-1", "on", breaker=[(2.2, "open")])], primary=AWKWARD)
+    assert caption_text(svg).startswith(f"Breaker of the primary provider ({AWKWARD})")
+    assert "<b&" not in svg
+
+
+def test_a_primary_written_into_the_document_cannot_open_an_element() -> None:
+    primary = '"/><script>alert(1)</script><x a="'
+    svg = render([run("on-1", "on", breaker=[(2.2, "open")])], primary=primary)
+    assert "<script" not in svg.lower()
+    assert len(captions(svg)) == 1
+    assert caption_text(svg).startswith(f"Breaker of the primary provider ({primary})")
+
+
+def test_an_empty_primary_raises() -> None:  # failure path
+    with pytest.raises(ValueError):
+        outage_svg([run()], 2.0, 2.0, primary="")
+
+
+def test_the_primary_is_keyword_only() -> None:
+    call: Any = outage_svg
+    with pytest.raises(TypeError):
+        call([run()], 2.0, 2.0, PRIMARY)
+
+
+def test_a_different_primary_gives_different_bytes() -> None:
+    runs = [run("on-1", "on", breaker=[(2.2, "open")])]
+    assert render(runs, primary="mock-outage") != render(runs, primary="mock-other")
+
+
+# --- the half-open duration in the caption ---------------------------------------------------
+
+HALF_OPEN = "one probe call"
+NOT_VISIBLE = "not visible at this scale"
+MS_RANGE = re.compile(r"\d+ (?:to \d+ )?ms")
+
+
+def drawn_px(duration_s: float, span_s: float) -> float:
+    plot_width = chart_module.WIDTH - chart_module.LEFT - chart_module.RIGHT
+    return duration_s * plot_width / span_s
+
+
+def half_open_run(
+    label: str, duration_s: float, seconds: Sequence[Second], half_open_at: float = 10.0
+) -> OutageRun:
+    return run(
+        label,
+        "on",
+        seconds,
+        [
+            (half_open_at - 1.0, "open"),
+            (half_open_at, "half_open"),
+            (half_open_at + duration_s, "closed"),
+        ],
+    )
+
+
+WIDE = secs(*[(5, 5)] * 150)  # span 150 s: a few milliseconds are far under 1 px
+HUNDRED = secs(*[(5, 5)] * 100)  # span 100 s: 1 px is about 0.127 s
+SHORT = FULL  # span 5 s: 1 px is about 0.0064 s
+
+
+def test_the_caption_says_half_open_is_one_probe_call_and_how_long_it_lasted() -> None:
+    text = caption_text(render([half_open_run("on-1", 0.5, SHORT, 2.0)]))
+    assert HALF_OPEN in text
+    assert "500 ms" in text
+
+
+def test_a_half_open_too_narrow_to_draw_is_said_to_be_not_visible_at_this_scale() -> None:
+    runs = [half_open_run("on-1", 0.020, WIDE, 90.0)]
+    assert drawn_px(0.020, 150.0) < 1.0
+    text = caption_text(render(runs, 60.0, 30.0))
+    assert HALF_OPEN in text
+    assert "20 ms" in text
+    assert NOT_VISIBLE in text
+
+
+def test_a_half_open_wide_enough_to_draw_is_not_said_to_be_invisible() -> None:  # failure path
+    runs = [half_open_run("on-1", 1.0, SHORT, 2.0)]
+    assert drawn_px(1.0, 5.0) > 100.0
+    text = caption_text(render(runs))
+    assert HALF_OPEN in text
+    assert "1000 ms" in text
+    assert NOT_VISIBLE not in text
+
+
+@pytest.mark.parametrize(
+    ("duration_s", "invisible"),
+    [(0.12, True), (0.14, False)],
+    ids=["0.94px_is_invisible", "1.10px_is_visible"],
+)
+def test_the_invisible_note_follows_the_one_pixel_threshold_on_the_plots_x_scale(
+    duration_s: float, invisible: bool
+) -> None:  # failure path (the visible case)
+    assert (drawn_px(duration_s, 100.0) < 1.0) is invisible
+    text = caption_text(render([half_open_run("on-1", duration_s, HUNDRED)]))
+    assert (NOT_VISIBLE in text) is invisible
+
+
+def test_a_half_open_drawn_exactly_one_pixel_wide_is_not_said_to_be_invisible() -> None:
+    # failure path: "under 1 px" is the threshold, so exactly 1 px is drawn and not noted
+    exactly_one_px = secs(*[(5, 5)] * 786)  # span 786 s, plot width 786 px: 1 s is 1.00 px
+    assert drawn_px(1.0, 786.0) == 1.0
+    text = caption_text(render([half_open_run("on-1", 1.0, exactly_one_px)]))
+    assert "1000 ms" in text
+    assert NOT_VISIBLE not in text
+
+
+def test_the_longest_half_open_decides_the_invisible_note_not_the_shortest() -> (
+    None
+):  # failure path
+    runs = [half_open_run("on-1", 0.001, SHORT, 2.0), half_open_run("on-2", 0.5, SHORT, 2.0)]
+    text = caption_text(render(runs))
+    assert "1 to 500 ms" in text
+    assert NOT_VISIBLE not in text
+
+
+def test_two_equal_durations_are_one_number_not_a_range() -> None:
+    runs = [half_open_run("on-1", 0.020, WIDE, 90.0), half_open_run("on-2", 0.020, WIDE, 91.0)]
+    text = caption_text(render(runs, 60.0, 30.0))
+    assert "20 ms" in text
+    assert "20 to 20" not in text
+
+
+def test_two_durations_are_a_range_in_whole_milliseconds() -> None:
+    runs = [half_open_run("on-1", 0.020, WIDE, 90.0), half_open_run("on-2", 0.021, WIDE, 91.0)]
+    assert "20 to 21 ms" in caption_text(render(runs, 60.0, 30.0))
+
+
+def test_the_range_runs_over_all_the_runs_of_both_variants() -> None:
+    runs = [
+        half_open_run("on-1", 0.020, SHORT, 2.0),
+        run("off-1", "off", SHORT, [(1.0, "open"), (2.0, "half_open"), (2.5, "closed")]),
+    ]
+    assert "20 to 500 ms" in caption_text(render(runs))
+
+
+def test_a_duration_is_measured_to_the_next_entry_whatever_its_state() -> None:
+    # The probe failed: half-open went back to open 15 ms later.
+    runs = [run("on-1", "on", WIDE, [(60.2, "open"), (90.0, "half_open"), (90.015, "open")])]
+    assert "15 ms" in caption_text(render(runs, 60.0, 30.0))
+
+
+def test_entries_are_ordered_by_time_before_a_duration_is_taken() -> None:
+    runs = [run("on-1", "on", WIDE, [(90.020, "closed"), (60.2, "open"), (90.0, "half_open")])]
+    text = caption_text(render(runs, 60.0, 30.0))
+    assert "20 ms" in text
+    assert HALF_OPEN in text
+
+
+def test_a_half_open_with_no_later_entry_has_no_duration_and_no_invisible_note() -> None:
+    # failure path: the run ended while half-open, so there is no duration to state.
+    runs = [run("on-1", "on", WIDE, [(60.2, "open"), (90.0, "half_open")])]
+    text = caption_text(render(runs, 60.0, 30.0))
+    assert not MS_RANGE.search(text)
+    assert NOT_VISIBLE not in text
+
+
+def test_a_half_open_with_no_later_entry_does_not_count_beside_one_that_has_a_duration() -> None:
+    runs = [
+        run("on-1", "on", WIDE, [(60.2, "open"), (90.0, "half_open")]),
+        half_open_run("on-2", 0.020, WIDE, 90.0),
+    ]
+    text = caption_text(render(runs, 60.0, 30.0))
+    assert "20 ms" in text
+    assert "20 to" not in text
+
+
+def test_with_no_half_open_entry_at_all_the_caption_has_no_duration() -> None:  # failure path
+    runs = [run("on-1", "on", WIDE, [(60.2, "open"), (90.0, "closed")]), run("off-1", "off", WIDE)]
+    text = caption_text(render(runs, 60.0, 30.0))
+    assert not MS_RANGE.search(text)
+    assert NOT_VISIBLE not in text
+
+
+def test_with_no_breaker_entries_the_caption_has_no_duration() -> None:  # failure path
+    text = caption_text(render([run("on-1", "on"), run("off-1", "off")]))
+    assert not MS_RANGE.search(text)
+    assert NOT_VISIBLE not in text
+
+
+def test_the_scale_comes_from_the_longest_run_not_the_window_alone() -> None:
+    # The window ends at 4 s, but the run lasts 150 s: 20 ms is still far under 1 px.
+    runs = [half_open_run("on-1", 0.020, WIDE, 2.0)]
+    assert NOT_VISIBLE in caption_text(render(runs, 2.0, 2.0))
+
+
+def test_the_scale_comes_from_the_latest_breaker_time_when_it_is_the_largest() -> None:
+    # Five seconds of data, but a breaker entry far later stretches the axis.
+    wide_axis = [
+        run(
+            "on-1",
+            "on",
+            SHORT,
+            [(1.0, "open"), (2.0, "half_open"), (2.1, "closed"), (3000.0, "open")],
+        )
+    ]
+    assert drawn_px(0.1, 3000.0) < 1.0 < drawn_px(0.1, 5.0)
+    assert NOT_VISIBLE in caption_text(render(wide_axis))
+
+
+# --- lanes -----------------------------------------------------------------------------------
+
+
+def test_measurement_8s_real_data_gives_exactly_two_lanes_off_first() -> None:
+    svg = render_long(real_data_runs())
+    assert lane_labels(svg) == ["fallback off runs", "fallback on runs"]
+
+
+def test_in_the_real_data_each_lane_holds_its_own_variants_nine_markers() -> None:
+    svg = render_long(real_data_runs())
+    off_lane, on_lane = lane_runs(svg)
+    assert off_lane[0] == "fallback off runs"
+    assert off_lane[1] == sorted(f"off-{n}" for n in (1, 2, 3) for _ in range(3))
+    assert on_lane[0] == "fallback on runs"
+    assert on_lane[1] == sorted(f"on-{n}" for n in (1, 2, 3) for _ in range(3))
+    assert sum(len(markers) for _, markers in lane_runs(svg)) == len(breakers_of(svg)) == 18
+
+
+def test_a_lane_holds_a_text_that_is_its_label() -> None:
+    svg = render_long(real_data_runs())
+    assert len(lane_elements(svg)) == 2
+    for lane in lane_elements(svg):
+        texts = [text_of(t) for t in lane.iter() if local(t.tag) == "text"]
+        assert lane.get("data-label") in texts
+
+
+def test_in_the_real_data_the_caption_gives_the_probe_duration_range_and_the_scale_note() -> None:
+    text = caption_text(render_long(real_data_runs()))
+    assert HALF_OPEN in text
+    assert "20 to 21 ms" in text
+    assert NOT_VISIBLE in text
+
+
+def test_in_the_real_data_every_marker_keeps_its_run_label_and_new_state() -> None:
+    markers = breakers_of(render_long(real_data_runs()))
+    seen = sorted((m.get("data-run") or "", m.get("data-to") or "") for m in markers)
+    expected = sorted(
+        (f"{variant}-{n}", state)
+        for variant in ("off", "on")
+        for n in (1, 2, 3)
+        for state in ("open", "half_open", "closed")
+    )
+    assert seen == expected
+
+
+SHARED = [
+    pytest.param(
+        (60.20, 60.21, 60.24), (90.20, 90.21, 90.24), (90.22, 90.23, 90.26), id="well_within"
+    ),
+    pytest.param(
+        (60.25, 60.30, 60.35),
+        (90.25, 90.30, 90.35),
+        (90.27, 90.32, 90.37),
+        id="exactly_0.1_apart_at_every_position",
+    ),
+    pytest.param(
+        (60.25, 60.35, 60.30), (90.0, 90.0, 90.0), (90.1, 90.1, 90.1), id="open_0.1_apart_only"
+    ),
+]
+
+
+@pytest.mark.parametrize(("opens", "half_opens", "closeds"), SHARED)
+@pytest.mark.parametrize("variant", ["off", "on"])
+def test_three_runs_within_a_tenth_of_a_second_at_every_position_share_one_lane(
+    variant: str,
+    opens: tuple[float, float, float],
+    half_opens: tuple[float, float, float],
+    closeds: tuple[float, float, float],
+) -> None:
+    svg = render_long(three(variant, opens, half_opens, closeds))
+    assert lane_labels(svg) == [f"fallback {variant} runs"]
+
+
+NOT_SHARED = [
+    pytest.param(
+        (60.2, 60.25, 60.35), (90.2, 90.2, 90.2), (90.4, 90.4, 90.4), id="open_0.15_apart"
+    ),
+    pytest.param(
+        (60.2, 60.2, 60.2), (90.2, 90.25, 90.35), (90.5, 90.5, 90.5), id="half_open_0.15_apart"
+    ),
+    pytest.param(
+        (60.2, 60.2, 60.2), (90.2, 90.2, 90.2), (90.3, 90.35, 90.45), id="closed_0.15_apart"
+    ),
+    pytest.param(
+        (60.00, 60.08, 60.16),
+        (90.2, 90.2, 90.2),
+        (90.4, 90.4, 90.4),
+        id="neighbours_0.08_apart_but_extremes_0.16",
+    ),
+    pytest.param(
+        (60.2, 60.2, 61.2), (90.2, 90.2, 90.2), (90.4, 90.4, 90.4), id="one_run_a_second_late"
+    ),
+]
+
+
+@pytest.mark.parametrize(("opens", "half_opens", "closeds"), NOT_SHARED)
+@pytest.mark.parametrize("variant", ["off", "on"])
+def test_runs_more_than_a_tenth_of_a_second_apart_at_any_position_each_get_a_lane(
+    variant: str,
+    opens: tuple[float, float, float],
+    half_opens: tuple[float, float, float],
+    closeds: tuple[float, float, float],
+) -> None:  # failure path
+    svg = render_long(three(variant, opens, half_opens, closeds))
+    assert lane_labels(svg) == [f"{variant}-1", f"{variant}-2", f"{variant}-3"]
+    assert [markers for _, markers in lane_runs(svg)] == [[f"{variant}-{n}"] * 3 for n in (1, 2, 3)]
+
+
+def full(open_at: float = 60.2) -> list[tuple[float, str]]:
+    return trip(open_at, 90.2, 90.3)
+
+
+DIFFERENT_SEQUENCES = [
+    pytest.param(
+        [full(), full(), [(60.2, "open"), (90.2, "half_open")]],
+        id="one_run_lacks_the_closed_entry",
+    ),
+    pytest.param(
+        [full(), full(), [(60.2, "open"), (90.2, "closed"), (90.3, "half_open")]],
+        id="one_run_has_the_same_states_in_another_order",
+    ),
+    pytest.param([full(), full(), []], id="one_run_has_no_entries"),
+    pytest.param([full(), full(), [*full(), (95.0, "open")]], id="one_run_has_an_extra_entry"),
+    pytest.param([[], full()], id="two_runs_one_without_entries"),
+]
+
+
+@pytest.mark.parametrize("breakers", DIFFERENT_SEQUENCES)
+def test_runs_with_different_state_sequences_each_get_a_lane(
+    breakers: list[list[tuple[float, str]]],
+) -> None:  # failure path
+    runs = [run(f"on-{n + 1}", "on", LONG, b) for n, b in enumerate(breakers)]
+    assert lane_labels(render_long(runs)) == [f"on-{n + 1}" for n in range(len(runs))]
+
+
+def test_two_runs_alone_are_enough_to_share_a_lane() -> None:
+    runs = [run("on-1", "on", LONG, full(60.2)), run("on-2", "on", LONG, full(60.25))]
+    assert lane_labels(render_long(runs)) == ["fallback on runs"]
+
+
+def test_a_variant_with_one_run_keeps_the_runs_own_label() -> None:  # failure path
+    svg = render_long([run("on-1", "on", LONG, full())])
+    assert lane_labels(svg) == ["on-1"]
+
+
+def test_two_runs_with_no_breaker_entries_count_as_the_same_empty_sequence() -> None:
+    runs = [run("on-1", "on", LONG), run("on-2", "on", LONG)]
+    assert lane_labels(render_long(runs)) == ["fallback on runs"]
+
+
+def test_the_order_of_a_runs_entries_in_the_input_does_not_matter_to_sharing() -> None:
+    reversed_entries = list(reversed(full(60.2)))
+    runs = [run("on-1", "on", LONG, reversed_entries), run("on-2", "on", LONG, full(60.25))]
+    assert lane_labels(render_long(runs)) == ["fallback on runs"]
+
+
+def test_one_variant_can_share_a_lane_while_the_other_gets_one_lane_per_run() -> None:
+    off = three("off", (60.20, 60.21, 60.24), (90.2, 90.2, 90.2), (90.3, 90.3, 90.3))
+    on = three("on", (60.2, 60.7, 61.2), (90.2, 90.2, 90.2), (90.3, 90.3, 90.3))
+    runs = [off[0], on[0], off[1], on[1], off[2], on[2]]
+    svg = render_long(runs)
+    assert lane_labels(svg) == ["fallback off runs", "on-1", "on-2", "on-3"]
+    assert lane_runs(svg) == [
+        ("fallback off runs", sorted(f"off-{n}" for n in (1, 2, 3) for _ in range(3))),
+        ("on-1", ["on-1"] * 3),
+        ("on-2", ["on-2"] * 3),
+        ("on-3", ["on-3"] * 3),
+    ]
+
+
+def test_the_variant_that_does_not_share_may_be_the_one_listed_first() -> None:  # failure path
+    off = three("off", (60.2, 60.7, 61.2), (90.2, 90.2, 90.2), (90.3, 90.3, 90.3))
+    on = three("on", (60.20, 60.21, 60.24), (90.2, 90.2, 90.2), (90.3, 90.3, 90.3))
+    runs = [off[0], on[0], off[1], on[1], off[2], on[2]]
+    assert lane_labels(render_long(runs)) == ["off-1", "off-2", "off-3", "fallback on runs"]
+
+
+def test_lanes_follow_the_variant_of_the_first_run_in_the_input() -> None:
+    off = three("off", (60.20, 60.21, 60.24), (90.2, 90.2, 90.2), (90.3, 90.3, 90.3))
+    on = three("on", (60.20, 60.21, 60.24), (90.2, 90.2, 90.2), (90.3, 90.3, 90.3))
+    runs = [on[0], off[0], on[1], off[1], on[2], off[2]]
+    assert lane_labels(render_long(runs)) == ["fallback on runs", "fallback off runs"]
+
+
+def test_separate_lanes_follow_the_input_order_of_the_runs_not_their_labels() -> None:
+    runs = [
+        run("z", "on", LONG, trip(60.2, 90.2, 90.3)),
+        run("a", "on", LONG, trip(61.2, 90.2, 90.3)),
+        run("m", "off", LONG, trip(60.2, 90.2, 90.3)),
+        run("b", "off", LONG, trip(61.2, 90.2, 90.3)),
+    ]
+    assert lane_labels(render_long(runs)) == ["z", "a", "m", "b"]
+
+
+def test_every_marker_sits_in_the_lane_that_holds_its_run() -> None:
+    off = three("off", (60.2, 60.7, 61.2), (90.2, 90.2, 90.2), (90.3, 90.3, 90.3))
+    on = three("on", (60.20, 60.21, 60.24), (90.2, 90.2, 90.2), (90.3, 90.3, 90.3))
+    svg = render_long(off + on)
+    inside = 0
+    for lane in lane_elements(svg):
+        label = lane.get("data-label") or ""
+        for marker in (m for m in lane.iter() if m.get("data-role") == "breaker"):
+            inside += 1
+            run_label = marker.get("data-run") or ""
+            if label == "fallback on runs":
+                assert run_label.startswith("on-")
+            else:
+                assert run_label == label
+    assert inside == len(breakers_of(svg)) == 18
+
+
+def test_a_run_label_with_markup_characters_is_the_lanes_label_as_text() -> None:
+    svg = render([run(AWKWARD, "on", breaker=[(2.0, "open")])])
+    assert lane_labels(svg) == [AWKWARD]
+    [lane] = lane_elements(svg)
+    assert AWKWARD in [text_of(t) for t in lane.iter() if local(t.tag) == "text"]
+    assert "<b&" not in svg
+
+
+def test_a_run_label_written_into_the_document_cannot_open_an_element_through_a_lane() -> None:
+    label = '"/><script>alert(1)</script><x a="'
+    svg = render([run(label, "on", breaker=[(2.0, "open")])])
+    assert "<script" not in svg.lower()
+    assert lane_labels(svg) == [label]
+
+
+# --- the annotation at the outage start ------------------------------------------------------
+
+
+def test_the_real_data_has_one_annotation_saying_the_breaker_opens_0_2_s_in() -> None:
+    svg = render_long(real_data_runs())
+    assert len(annotations(svg)) == 1
+    assert annotation_text(svg) == "breaker opens 0.2 s in"
+
+
+def test_one_run_gives_the_delay_from_the_window_start_to_its_first_open() -> None:
+    svg = render([run("on-1", "on", breaker=[(4.3, "open")])], 2.0, 2.0)
+    assert annotation_text(svg) == "breaker opens 2.3 s in"
+
+
+def test_an_open_exactly_at_the_window_start_counts_as_a_delay_of_zero() -> None:
+    svg = render([run("on-1", "on", breaker=[(2.0, "open")])], 2.0, 2.0)
+    assert annotation_text(svg) == "breaker opens 0.0 s in"
+
+
+def test_delays_that_format_the_same_to_one_decimal_are_one_number() -> None:
+    runs = [
+        run("on-1", "on", breaker=[(2.21, "open")]),
+        run("off-1", "off", breaker=[(2.24, "open")]),
+    ]
+    assert annotation_text(render(runs)) == "breaker opens 0.2 s in"
+
+
+def test_delays_that_format_differently_are_a_range_of_the_smallest_and_largest() -> None:
+    runs = [
+        run("on-1", "on", breaker=[(2.4, "open")]),
+        run("on-2", "on", breaker=[(2.2, "open")]),
+        run("off-1", "off", breaker=[(2.3, "open")]),
+    ]
+    svg = render(runs)
+    assert len(annotations(svg)) == 1
+    text = annotation_text(svg)
+    assert text.startswith("breaker opens")
+    assert text.endswith("0.2 to 0.4 s in")
+
+
+def test_the_first_open_at_or_after_the_start_is_the_one_that_counts() -> None:
+    runs = [run("on-1", "on", breaker=[(2.2, "open"), (2.9, "half_open"), (3.4, "open")])]
+    assert annotation_text(render(runs)) == "breaker opens 0.2 s in"
+
+
+def test_an_open_before_the_window_start_does_not_count_when_a_later_one_does() -> None:
+    runs = [run("on-1", "on", breaker=[(1.0, "open"), (1.5, "closed"), (2.4, "open")])]
+    assert annotation_text(render(runs)) == "breaker opens 0.4 s in"
+
+
+def test_a_run_with_no_open_after_the_start_is_ignored_when_another_has_one() -> None:
+    runs = [
+        run("on-1", "on", breaker=[(2.2, "open")]),
+        run("on-2", "on", breaker=[(1.0, "open")]),
+        run("off-1", "off"),
+        run("off-2", "off", breaker=[(2.5, "half_open"), (2.6, "closed")]),
+    ]
+    assert annotation_text(render(runs)) == "breaker opens 0.2 s in"
+
+
+def test_there_is_no_annotation_when_no_run_has_any_breaker_entry() -> None:  # failure path
+    assert annotations(render([run("on-1", "on"), run("off-1", "off")])) == []
+
+
+def test_there_is_no_annotation_when_the_only_open_is_before_the_window_start() -> None:  # failure
+    runs = [run("on-1", "on", breaker=[(1.0, "open"), (1.5, "closed")])]
+    assert annotations(render(runs, 2.0, 2.0)) == []
+
+
+def test_there_is_no_annotation_when_after_the_start_there_are_only_other_states() -> None:  # fail
+    runs = [run("on-1", "on", breaker=[(2.5, "half_open"), (2.6, "closed")])]
+    assert annotations(render(runs)) == []
+
+
+def test_there_is_one_annotation_however_many_runs_open() -> None:
+    off = three("off", (60.20, 60.21, 60.24), (90.2, 90.2, 90.2), (90.3, 90.3, 90.3))
+    on = three("on", (60.2, 60.7, 61.2), (90.2, 90.2, 90.2), (90.3, 90.3, 90.3))
+    assert len(annotations(render_long(off + on))) == 1
+
+
+def test_the_annotation_follows_the_window_start() -> None:
+    runs = [run("on-1", "on", LONG, trip(60.2, 90.2, 90.3))]
+    assert annotation_text(render(runs, 60.0, 30.0)) == "breaker opens 0.2 s in"
+    assert annotation_text(render(runs, 59.0, 30.0)) == "breaker opens 1.2 s in"
+
+
+# --- the new panel keeps the old guarantees --------------------------------------------------
+
+
+def test_the_real_data_chart_is_the_same_string_for_the_same_input_twice() -> None:
+    assert render_long(real_data_runs()) == render_long(real_data_runs())
+
+
+def test_the_real_data_chart_has_no_script_no_href_and_no_external_address() -> None:
+    svg = render_long(real_data_runs())
+    lowered = svg.lower()
+    assert "<script" not in lowered
+    assert "href" not in lowered
+    without_namespace = svg.replace('xmlns="http://www.w3.org/2000/svg"', "")
+    assert "http://" not in without_namespace
+    assert "https://" not in without_namespace
+    assert parse(svg).tag == f"{{{SVG_NS}}}svg"

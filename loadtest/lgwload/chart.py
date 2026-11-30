@@ -13,8 +13,18 @@ Key design choices:
   fallback-off runs another (categorical slots 1 and 2 of the dataviz skill's validated reference
   palette, on its light surface), with a legend and a direct label per variant.
 - A second with no request breaks the line instead of joining across it.
-- The breaker gets its own lane per run under the plot: open and half-open as bands, every
-  change as a tick, so changes a fraction of a second apart never stack labels.
+- The breaker panel shows one provider's breaker, the primary's, named in its caption: open and
+  half-open as bands, every change as a tick, so changes a fraction of a second apart never
+  stack labels (D-122, amended 2026-11-29).
+- One lane per variant when that variant's runs agree: at least two runs, the same sequence of
+  states, and every change within 0.1 s of the same change in the other runs. Otherwise one lane
+  per run, so a run that differs is never hidden inside a shared lane. A shared lane still draws
+  every run's bands and ticks.
+- The half-open band stays in the caption, with its measured length (the time to the next
+  change, in whole ms) and, when even the longest would draw under 1 px, a note that it is not
+  visible at this scale. A legend entry for a band nobody can see would otherwise look missing.
+- One annotation at the window's start: how long after it each run's breaker opened, to one
+  decimal, as one figure when every run rounds the same and as a range otherwise.
 - Deterministic: numbers are formatted to two decimals and nothing depends on time or order of
   dictionaries, so the same input gives the same bytes.
 """
@@ -40,6 +50,10 @@ TOP = 70
 PLOT_HEIGHT = 260
 LANE_HEIGHT = 12
 LANE_GAP = 6
+# Runs of one variant share a lane when each change lies within this of the same change in the
+# others (the slack absorbs float error in differences such as 60.35 - 60.25).
+SHARE_TOLERANCE_S = 0.1 + 1e-9
+VARIANT_NAMES = {"on": "fallback on", "off": "fallback off"}
 
 
 @dataclass(frozen=True)
@@ -73,9 +87,71 @@ def _segments(seconds: Sequence[Second]) -> list[list[Second]]:
     return segments
 
 
-def outage_svg(runs: Sequence[OutageRun], window_start_s: float, window_length_s: float) -> str:
+def _changes(run: OutageRun) -> list[tuple[float, str]]:
+    return sorted(run.breaker, key=lambda change: change[0])
+
+
+def _share_lane(runs: Sequence[OutageRun]) -> bool:
+    if len(runs) < 2:
+        return False
+    changes = [_changes(run) for run in runs]
+    if len({tuple(state for _, state in run) for run in changes}) != 1:
+        return False
+    for position in range(len(changes[0])):
+        times = [run[position][0] for run in changes]
+        if max(times) - min(times) > SHARE_TOLERANCE_S:
+            return False
+    return True
+
+
+def _lanes(runs: Sequence[OutageRun]) -> list[tuple[str, list[OutageRun]]]:
+    variants: list[str] = []
+    for run in runs:
+        if run.variant not in variants:
+            variants.append(run.variant)
+    lanes: list[tuple[str, list[OutageRun]]] = []
+    for variant in variants:
+        members = [run for run in runs if run.variant == variant]
+        if _share_lane(members):
+            lanes.append((f"{VARIANT_NAMES[variant]} runs", members))
+        else:
+            lanes.extend((run.label, [run]) for run in members)
+    return lanes
+
+
+def _half_open_ms(runs: Sequence[OutageRun]) -> list[float]:
+    durations: list[float] = []
+    for run in runs:
+        changes = _changes(run)
+        for position, (time, state) in enumerate(changes[:-1]):
+            if state == "half_open":
+                durations.append(changes[position + 1][0] - time)
+    return durations
+
+
+def _ms_range(low_s: float, high_s: float) -> str:
+    low, high = round(low_s * 1000), round(high_s * 1000)
+    return f"{low} ms" if low == high else f"{low} to {high} ms"
+
+
+def _opening_delays(runs: Sequence[OutageRun], window_start_s: float) -> list[float]:
+    delays: list[float] = []
+    for run in runs:
+        opened = [
+            time for time, state in _changes(run) if state == "open" and time >= window_start_s
+        ]
+        if opened:
+            delays.append(opened[0] - window_start_s)
+    return delays
+
+
+def outage_svg(
+    runs: Sequence[OutageRun], window_start_s: float, window_length_s: float, *, primary: str
+) -> str:
     if not runs:
         raise ValueError("no runs to chart")
+    if not primary:
+        raise ValueError("primary must name the provider whose breaker is drawn")
     if not window_start_s >= 0:
         raise ValueError("window_start_s must be >= 0")
     if not window_length_s > 0:
@@ -98,9 +174,11 @@ def outage_svg(runs: Sequence[OutageRun], window_start_s: float, window_length_s
     def y(rate: float) -> float:
         return bottom - rate * PLOT_HEIGHT
 
-    # Room for the tick labels (bottom + 18), the axis title (bottom + 36) and the lanes' caption.
-    lanes_top = bottom + 72
-    height = lanes_top + len(runs) * (LANE_HEIGHT + LANE_GAP) + 40
+    lanes = _lanes(runs)
+    # Room for the tick labels (bottom + 18), the axis title (bottom + 36) and the lanes' caption,
+    # two lines.
+    lanes_top = bottom + 88
+    height = lanes_top + len(lanes) * (LANE_HEIGHT + LANE_GAP) + 40
     out: list[str] = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" '
         f'viewBox="0 0 {WIDTH} {height}" font-family="system-ui, sans-serif" font-size="12">',
@@ -182,35 +260,58 @@ def outage_svg(runs: Sequence[OutageRun], window_start_s: float, window_length_s
                 f'text-anchor="{anchor}" fill="{TEXT}">{name}</text>'
             )
 
+    delays = _opening_delays(runs, window_start_s)
+    if delays:
+        low, high = f"{min(delays):.1f}", f"{max(delays):.1f}"
+        when = low if low == high else f"{low} to {high}"
+        out.append(
+            f'<g data-role="annotation"><text x="{_n(x(window_start_s) + 12)}" '
+            f'y="{_n(y(0.62))}" fill="{TEXT}">breaker opens {when} s in</text></g>'
+        )
+
+    half_open = "half-open (light band)"
+    durations = _half_open_ms(runs)
+    if durations:
+        half_open += f": one probe call, {_ms_range(min(durations), max(durations))}"
+        if max(durations) / span * plot_width < 1:
+            half_open += ", not visible at this scale"
     out.append(
-        f'<text x="{LEFT}" y="{lanes_top - 10}" fill="{TEXT}">Breaker state per run: '
-        f"open (dark band), half-open (light band), closed (no band)</text>"
+        f'<text data-role="breaker-caption" x="{LEFT}" y="{lanes_top - 26}" fill="{TEXT}">'
+        f'<tspan x="{LEFT}">Breaker of the primary provider ({escape(primary)}): '
+        f"open (dark band); closed (no band);</tspan>"
+        f'<tspan x="{LEFT}" dy="16">{half_open}</tspan></text>'
     )
-    for index, run in enumerate(runs):
+    for index, (lane_label, members) in enumerate(lanes):
         top = lanes_top + index * (LANE_HEIGHT + LANE_GAP)
         middle = top + LANE_HEIGHT / 2
+        out.append(f'<g data-role="lane" data-label="{_attr(lane_label)}">')
         out.append(
             f'<text x="{LEFT - 8}" y="{_n(middle + 4)}" text-anchor="end" '
-            f'fill="{TEXT_SECONDARY}">{escape(run.label)}</text>'
+            f'fill="{TEXT_SECONDARY}">{escape(lane_label)}</text>'
         )
         out.append(
             f'<line x1="{LEFT}" y1="{_n(middle)}" x2="{WIDTH - RIGHT}" y2="{_n(middle)}" '
             f'stroke="{GRID}" stroke-width="1"/>'
         )
-        changes = sorted(run.breaker, key=lambda change: change[0])
-        for position, (time, state) in enumerate(changes):
-            end = changes[position + 1][0] if position + 1 < len(changes) else span
-            if state in BAND and end > time:
+        for run in members:
+            changes = _changes(run)
+            for position, (time, state) in enumerate(changes):
+                end = changes[position + 1][0] if position + 1 < len(changes) else span
+                if state in BAND and end > time:
+                    out.append(
+                        f'<rect x="{_n(x(time))}" y="{top}" width="{_n(x(end) - x(time))}" '
+                        f'height="{LANE_HEIGHT}" fill="{BAND[state]}"/>'
+                    )
+        for run in members:
+            for time, state in run.breaker:
                 out.append(
-                    f'<rect x="{_n(x(time))}" y="{top}" width="{_n(x(end) - x(time))}" '
-                    f'height="{LANE_HEIGHT}" fill="{BAND[state]}"/>'
+                    f'<g data-role="breaker" data-run="{_attr(run.label)}" '
+                    f'data-to="{_attr(state)}">'
+                    f'<line x1="{_n(x(time))}" y1="{top - 2}" x2="{_n(x(time))}" '
+                    f'y2="{top + LANE_HEIGHT + 2}" stroke="{COLORS[run.variant]}" '
+                    f'stroke-width="2"/>'
+                    f"<title>{escape(run.label)}: {escape(state)} at {_n(time)} s</title></g>"
                 )
-        for time, state in run.breaker:
-            out.append(
-                f'<g data-role="breaker" data-run="{_attr(run.label)}" data-to="{_attr(state)}">'
-                f'<line x1="{_n(x(time))}" y1="{top - 2}" x2="{_n(x(time))}" '
-                f'y2="{top + LANE_HEIGHT + 2}" stroke="{COLORS[run.variant]}" stroke-width="2"/>'
-                f"<title>{escape(run.label)}: {escape(state)} at {_n(time)} s</title></g>"
-            )
+        out.append("</g>")
     out.append("</svg>")
     return "\n".join(out) + "\n"
