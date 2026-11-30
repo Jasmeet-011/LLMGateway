@@ -46,7 +46,7 @@ The checks run cheapest first, and each one protects the next: a bad key is refu
 Measured with k6 against mock providers on one laptop ([conditions](docs/RESULTS.md#conditions)):
 
 - **Through a [30 s full outage](docs/RESULTS.md#m8-outage) of one provider, [100%](docs/RESULTS.md#m8-window) of requests were served with fallback on, and [0%](docs/RESULTS.md#m8-window) with it off**, in all three runs of each, at 50 req/s.
-- **The gateway adds about [1 ms at p50](docs/RESULTS.md#m1-control-results)** over the same mock called directly: 0.76 to 1.10 ms across all 12 gateway runs (key cache 10 s) on 2026-11-13 and 2026-11-27, with and without metrics. p95 followed the machine's state instead: 2.0 ms on 2026-11-13 and 2.4 to 5.7 ms on 2026-11-27, with metrics on or off, so their cost is below what these runs can detect ([control runs](docs/RESULTS.md#m1-control-results)).
+- **The gateway adds about [1 ms at p50](docs/RESULTS.md#m1-control-results)** over the same mock called directly (0.76 to 1.10 ms in all 12 runs, with and without metrics).
 
 ![Success rate per second with fallback on and off during a 30 s outage of one provider, and each run's breaker state](docs/results/m8-outage.svg)
 
@@ -80,6 +80,8 @@ curl -sN http://127.0.0.1:8000/v1/chat \
   -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
   -d '{"model": "mock", "max_tokens": 32, "stream": true, "messages": [{"role": "user", "content": "hello there"}]}'
 ```
+
+Once the stack is up, the Prometheus UI is at <http://127.0.0.1:9090>; [docs/USAGE.md](docs/USAGE.md#metrics) has example queries.
 
 `docker compose down -v` stops everything and deletes the database volume.
 
@@ -142,7 +144,7 @@ k6 drove the gateway with auth, the body limit, the rate limiter (its Redis scri
 
 | Measurement | Result |
 | --- | --- |
-| Gateway overhead over the same mock called directly, 50 req/s, key cache 10 s | about 1 ms at p50: 0.76 to 1.10 ms in all 12 runs (2026-11-13 and 2026-11-27, with and without metrics); p95 2.0 ms on 2026-11-13, 2.4 to 5.7 ms on 2026-11-27 |
+| Gateway overhead over the same mock called directly, 50 req/s, key cache 10 s | about 1 ms at p50: 0.76 to 1.10 ms in all 12 runs (2026-11-13 and 2026-11-27, with and without metrics); p95 followed the machine's state: 2.0 ms on 2026-11-13, 2.4 to 5.7 ms on 2026-11-27, with metrics on or off, so the metrics' cost is below what these runs can detect |
 | Throughput, one worker, 50 concurrent clients | 509.3 req/s [489.1 to 537.0], no errors |
 | Cache, 80% repeated prompts | hit p50 2.81 ms [2.23 to 2.94] vs miss p50 24.92 ms [23.78 to 25.43] |
 | 30% injected provider failures, 50 req/s | 97.20% [96.87 to 97.40] successful with fallback off (retries on), 100.00% with fallback on |
@@ -164,7 +166,7 @@ The full list is in [docs/RESULTS.md](docs/RESULTS.md#known-limitations). In sho
 
 ## How this was built
 
-Built with [Claude Code](https://claude.com/claude-code) under a test-first workflow with independent tester and reviewer agents: the rules are in [CLAUDE.md](CLAUDE.md), and the agents' briefs in [.claude/agents/](.claude/agents/). The tester writes tests from the spec and runs the mutation checks; the reviewer reads each finished milestone and returns PASS or FAIL. I set the plan and the constraints, made the key calls (milestone order, the order of checks on each request, the resume bullets, what counts as done, the limiter and measurement fixes), and checked results against real providers. Every decision the agents made is recorded in [DECISIONS.md](DECISIONS.md).
+Built with [Claude Code](https://claude.com/claude-code) under a test-first workflow with independent tester and reviewer agents: the rules are in [CLAUDE.md](CLAUDE.md), and the agents' briefs in [.claude/agents/](.claude/agents/). The tester writes tests from the spec and runs the mutation checks; the reviewer reads each finished milestone and returns PASS or FAIL. I set the plan and the constraints, made the key calls (milestone order, the order of checks on each request, the resume bullets, what counts as done, the published overhead figure (p50, after the control runs), the limiter and measurement fixes), and checked results against real providers. Every decision the agents made is recorded in [DECISIONS.md](DECISIONS.md).
 
 ## Project layout
 
