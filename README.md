@@ -6,38 +6,9 @@ A FastAPI service in front of the Claude and Gemini APIs that adds authenticatio
 
 ## How a request flows
 
-```mermaid
-flowchart LR
-    client(["Client"])
-    subgraph gateway["Gateway: one FastAPI process"]
-        direction LR
-        auth["1. API key<br/>SHA-256, constant-time"]
-        body["2. Body limit<br/>1 MiB"]
-        limit["3. Rate limit<br/>token bucket"]
-        valid["4. Validate<br/>schema, alias"]
-        cache{"5. Cache<br/>opt-in"}
-        router["6. Router<br/>timeouts, retries,<br/>breaker, fallback"]
-        adapters["Adapters<br/>Claude, Gemini, mock"]
-        usage["Usage queue<br/>one row per attempt"]
-        metrics["/metrics<br/>port 9100, internal"]
-    end
-    pg[("Postgres<br/>keys, usage")]
-    redis[("Redis<br/>buckets, cache")]
-    claude["Claude API"]
-    gemini["Gemini API"]
-    prom[("Prometheus")]
+[![A request goes from the client through the API key check, body limit, rate limit, validation and cache to the router and the adapters, which call the Claude and Gemini APIs; Postgres holds keys and usage, Redis the buckets and cache, and Prometheus scrapes the internal /metrics port](docs/architecture.png)](docs/architecture.png)
 
-    client -->|"POST /v1/chat"| auth --> body --> limit --> valid --> cache
-    cache -->|"miss or bypass"| router --> adapters
-    adapters --> claude
-    adapters --> gemini
-    cache -.->|"hit: no provider call"| client
-    auth -.-> pg
-    limit -.->|"Lua script"| redis
-    cache -.-> redis
-    router -.-> usage -.->|"batched writes"| pg
-    prom -.->|"scrapes every 5 s"| metrics
-```
+The diagram's source is [docs/architecture.mmd](docs/architecture.mmd).
 
 The checks run cheapest first, and each one protects the next: a bad key is refused before the body is read, an oversized body before it costs a rate-limit token, and a limited request before it is parsed. The router tries the alias's providers in order. A stream can still move to the next provider until its first event reaches the client; after that it is committed. Prometheus scrapes the gateway's metrics from a separate internal port, 9100, never the public port 8000; in Compose that port is not published to the host. [FLOW.md](FLOW.md) is the full spec, and [docs/USAGE.md](docs/USAGE.md) walks through each step and every setting.
 
