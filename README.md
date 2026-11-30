@@ -19,7 +19,7 @@ Measured with k6 against mock providers on one laptop ([conditions](docs/RESULTS
 - **Through a [30 s full outage](docs/RESULTS.md#m8-outage) of one provider, [100%](docs/RESULTS.md#m8-window) of requests were served with fallback on, and [0%](docs/RESULTS.md#m8-window) with it off**, in all three runs of each, at 50 req/s.
 - **The gateway adds about [1 ms at p50](docs/RESULTS.md#m1-control-results)** over the same mock called directly (0.76 to 1.10 ms in all 12 runs, with and without metrics).
 
-![Success rate per second with fallback on and off during a 30 s outage of one provider, and each run's breaker state](docs/results/m8-outage.svg)
+![Success rate per second with fallback on and off during a 30 s outage of one provider, and the primary provider's breaker state for the fallback off and on runs](docs/results/m8-outage.svg)
 
 With fallback off, the requests that arrived in the first 0.2 s of the outage got 502, and the breaker then refused the rest with 503 without calling the provider. With fallback on, every request in the window was served by the second provider.
 
