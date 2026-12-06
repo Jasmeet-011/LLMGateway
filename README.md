@@ -149,7 +149,7 @@ Rate limits and bad requests do not count as failures.
 
 [![Prometheus: successful provider attempts per second by provider_instance during a 30 s outage of mock-outage; traffic moves to mock-secondary and back](docs/results/prometheus-outage.png)](docs/results/prometheus-outage.png)
 
-Captured from a replay of the outage test with fallback on (k6, 50 req/s, 0 of 7,501 requests failed), not one of the pre-registered measured runs.
+Captured from a replay of the outage test with fallback on, not one of the pre-registered measured runs; the measured figures are in [measurement 8](docs/RESULTS.md#m8-outage).
 
 ## Design decisions
 
