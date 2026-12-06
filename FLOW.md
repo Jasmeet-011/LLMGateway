@@ -514,13 +514,13 @@ Prometheus metrics through `prometheus_client`, from one `Metrics` object and re
 | `gateway_requests_total` | counter | `alias`, `status`, `cache` | once per request the app answers, `/healthz` excepted, where the request line is written |
 | `gateway_request_duration_seconds` | histogram | `alias`, `stream` | the same requests, with the request line's latency |
 | `gateway_stream_first_byte_seconds` | histogram | `alias` | once per stream that reached its first event, when its first frame goes to the server, since the request started |
-| `gateway_provider_attempts_total` | counter | `instance`, `outcome` | once per adapter call whose outcome the provider decided, where the router reports usage (section 5) |
-| `gateway_breaker_state` | gauge | `instance` | 0 when the router is built, then set on every state change of a config instance's breaker (section 6) |
-| `gateway_breaker_transitions_total` | counter | `instance`, `from_state`, `to_state` | +1 on every state change of a config instance's breaker, in the same call that sets the gauge; a scrape that misses a one-probe half-open state still sees it here |
+| `gateway_provider_attempts_total` | counter | `provider_instance`, `outcome` | once per adapter call whose outcome the provider decided, where the router reports usage (section 5) |
+| `gateway_breaker_state` | gauge | `provider_instance` | 0 when the router is built, then set on every state change of a config instance's breaker (section 6) |
+| `gateway_breaker_transitions_total` | counter | `provider_instance`, `from_state`, `to_state` | +1 on every state change of a config instance's breaker, in the same call that sets the gauge; a scrape that misses a one-probe half-open state still sees it here |
 | `gateway_fallbacks_total` | counter | `alias`, `from_instance`, `to_instance` | once per `fallback_taken` line |
 | `gateway_ratelimit_decisions_total` | counter | `result` | once per request the limiter handles |
-| `gateway_tokens_total` | counter | `instance`, `direction` | by a usage record's provider-reported counts, cache hits excepted |
-| `gateway_cost_nanodollars_total` | counter | `instance` | by a usage record's `cost_nanousd` |
+| `gateway_tokens_total` | counter | `provider_instance`, `direction` | by a usage record's provider-reported counts, cache hits excepted |
+| `gateway_cost_nanodollars_total` | counter | `provider_instance` | by a usage record's `cost_nanousd` |
 | `gateway_usage_queue_depth` | gauge | none | read at scrape time: records queued and not yet taken by the writer |
 
 Label values (D-127, D-128):
@@ -529,7 +529,7 @@ Label values (D-127, D-128):
 - `status`: the status the client got, as the request line has it (499 for a client that left; 200 for a stream that failed after its first event).
 - `cache`: `hit`; `miss` when the cache was looked up and had no usable entry, whatever followed; `bypass` for everything else, including requests that ended before the cache step.
 - `stream`: `true` or `false`, from the validated body; `false` when it was never parsed.
-- `instance`, `from_instance`, `to_instance`: config instance names.
+- `provider_instance`, `from_instance`, `to_instance`: config instance names, the value `provider_instance` has in a response. No metric uses a label Prometheus attaches to every scraped series (`instance`, `job`): Prometheus would rename it `exported_instance` or `exported_job` (D-127 amended 2026-12-06).
 - `outcome`: `success`; `timeout` (`ProviderTimeout`, `attempt_timeout` and `stream_idle` included); `unavailable` (`ProviderUnavailable`, a malformed 2xx and `stream_truncated` included); `rate_limited`; `bad_request`; `auth`; `other` (any other `ProviderError`). A stream is counted once, when it ends. A breaker refusal makes no call and is not counted, nor is an abandoned attempt (a cancellation, a bug, a client that left or stalled), which still has its usage row.
 - `result`: `allowed`; `refused` (429); `unavailable` when Redis gave no decision, whether the request was let through (a store error, a bad reply, the limiter's breaker open) or shed with 503 `rate_limit_timeout`.
 - `from_state`, `to_state`: `closed`, `open` or `half_open`; only the four changes in section 6 occur.

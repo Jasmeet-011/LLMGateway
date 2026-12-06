@@ -134,8 +134,8 @@ One line per entry, linking to its file, with what superseded it. Lines added be
 - [D-124](docs/decisions/D-124.md) Prometheus metrics leave the stretch list and become milestone M19; the definition of done does not change (amends D-031) (its "outside the definition of done" superseded by D-133)
 - [D-125](docs/decisions/D-125.md) prometheus-client 0.26.0, and the Prometheus server image v3.16.0, both under the age floor
 - [D-126](docs/decisions/D-126.md) `/metrics` is served by prometheus-client's own threaded HTTP server on a separate port, started in the lifespan; never on port 8000 (amended before code: the port is checked before the address, leading zeros allowed)
-- [D-127](docs/decisions/D-127.md) The ten metrics: what moves each one, and every label's values (amended: an eleventh, `gateway_breaker_transitions_total`, approved by the owner)
-- [D-128](docs/decisions/D-128.md) Cardinality and tenant leakage: every label value from a bounded set; no tenant, key, request or content in the metrics (amended: the transitions counter's labels)
+- [D-127](docs/decisions/D-127.md) The ten metrics: what moves each one, and every label's values (amended: an eleventh, `gateway_breaker_transitions_total`, approved by the owner; amended 2026-12-06: the label `instance` renamed `provider_instance`, which Prometheus had renamed `exported_instance`)
+- [D-128](docs/decisions/D-128.md) Cardinality and tenant leakage: every label value from a bounded set; no tenant, key, request or content in the metrics (amended: the transitions counter's labels; amended 2026-12-06: `instance` renamed `provider_instance`)
 - [D-129](docs/decisions/D-129.md) Histogram buckets: 1 ms to 120 s, finer below 50 ms, with edges at the router's 30, 60 and 90 s
 - [D-130](docs/decisions/D-130.md) Metrics are per process; multiprocess mode is not built; updating a metric never fails a request or waits (amended before code: the log-once record is per `Metrics`; a zero increment creates its series)
 - [D-131](docs/decisions/D-131.md) Prometheus in Compose: scrapes the api on the Compose network every 5 s; its UI on 127.0.0.1:9090 only; the metrics port is not published

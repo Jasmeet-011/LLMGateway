@@ -12,6 +12,9 @@ Key design choices:
   cannot disagree with the log (D-127). They live in this object's own
   `CollectorRegistry`, with no process or platform collector, and `_created` series are
   turned off on import, so a scrape shows these eleven families and nothing else.
+- A config instance is the label `provider_instance`, the response field's name, never
+  `instance`: Prometheus attaches its own `instance` and `job` to every scraped series and
+  renames a scraped label of the same name `exported_<name>` (D-127, amended).
 - Every label value comes from a bounded set: config instance names, configured aliases
   (or `-` for a request that never named one the router accepted), HTTP statuses and
   fixed enums. No tenant, key id, request id, prompt, output or error text is ever a
@@ -137,19 +140,19 @@ class Metrics:
         self._attempts = Counter(
             "gateway_provider_attempts",
             "Provider calls, by config instance and how the provider ended them.",
-            ["instance", "outcome"],
+            ["provider_instance", "outcome"],
             registry=r,
         )
         self._breaker = Gauge(
             "gateway_breaker_state",
             "Circuit breaker of each config instance: 0 closed, 1 half_open, 2 open.",
-            ["instance"],
+            ["provider_instance"],
             registry=r,
         )
         self._transitions = Counter(
             "gateway_breaker_transitions",
             "Circuit breaker state changes of each config instance, by from and to state.",
-            ["instance", "from_state", "to_state"],
+            ["provider_instance", "from_state", "to_state"],
             registry=r,
         )
         self._fallbacks = Counter(
@@ -167,13 +170,13 @@ class Metrics:
         self._tokens = Counter(
             "gateway_tokens",
             "Tokens the providers reported, by config instance and direction.",
-            ["instance", "direction"],
+            ["provider_instance", "direction"],
             registry=r,
         )
         self._cost = Counter(
             "gateway_cost_nanodollars",
             "Cost of provider calls in nano-dollars, by config instance.",
-            ["instance"],
+            ["provider_instance"],
             registry=r,
         )
         self._queue_depth = Gauge(
