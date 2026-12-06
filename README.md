@@ -6,9 +6,56 @@ A FastAPI service in front of the Claude and Gemini APIs that adds authenticatio
 
 ## How a request flows
 
-[![A request goes from the client through the API key check, body limit, rate limit, validation and cache to the router and the adapters, which call the Claude and Gemini APIs; Postgres holds keys and usage, Redis the buckets and cache, and Prometheus scrapes the internal /metrics port](docs/architecture.png)](docs/architecture.png)
+```mermaid
+---
+config:
+  look: classic
+  flowchart:
+    wrappingWidth: 260
+---
+%% Layout aids only, invisible in the image: the subgraphs "top" and "stores" have no
+%% border or title, and the two "~~~" links draw nothing. They keep Client above the
+%% gateway, Postgres and Redis together, /metrics in the top row (so the request's arrow
+%% misses the gateway's title) and Prometheus below it. The classic look keeps every
+%% dotted edge dotted; mermaid 12's default look drew one of them solid.
+flowchart TB
+    subgraph top[" "]
+        client(["Client"])
+    end
+    subgraph gateway["Gateway: one FastAPI process"]
+        auth["1. API key<br/>SHA-256, constant-time"]
+        body["2. Body limit<br/>1 MiB"]
+        limit["3. Rate limit<br/>token bucket"]
+        valid["4. Validate<br/>schema, alias"]
+        cache{"5. Cache<br/>opt-in"}
+        router["6. Router<br/>timeouts, retries,<br/>breaker, fallback"]
+        adapters["Adapters<br/>Claude, Gemini, mock"]
+        usage["Usage queue<br/>one row per attempt"]
+        metrics["/metrics<br/>port 9100, internal"]
+    end
+    subgraph stores[" "]
+        redis[("Redis<br/>buckets, cache")]
+        pg[("Postgres<br/>keys, usage")]
+    end
+    claude["Claude API"]
+    gemini["Gemini API"]
+    prom[("Prometheus")]
 
-The diagram's source is [docs/architecture.mmd](docs/architecture.mmd).
+    client -->|"POST /v1/chat"| auth --> body --> limit --> valid --> cache
+    cache -->|"miss or bypass"| router --> adapters
+    adapters --> gemini
+    adapters --> claude
+    cache -.->|"hit: no provider call"| client
+    auth -.-> pg
+    limit -.->|"Lua script"| redis
+    cache -.-> redis
+    router -.-> usage -.->|"batched writes"| pg
+    prom -.->|"scrapes every 5 s"| metrics
+    client ~~~ metrics
+    metrics ~~~ prom
+    style top fill:none,stroke:none
+    style stores fill:none,stroke:none
+```
 
 The checks run cheapest first, and each one protects the next: a bad key is refused before the body is read, an oversized body before it costs a rate-limit token, and a limited request before it is parsed. The router tries the alias's providers in order. A stream can still move to the next provider until its first event reaches the client; after that it is committed. Prometheus scrapes the gateway's metrics from a separate internal port, 9100, never the public port 8000; in Compose that port is not published to the host. [FLOW.md](FLOW.md) is the full spec, and [docs/USAGE.md](docs/USAGE.md) walks through each step and every setting.
 
@@ -84,6 +131,7 @@ To call the real Claude and Gemini APIs (which costs money), to use the cache, o
 - **Tenant-scoped response cache** in Redis, opt-in per request ([D-110](docs/decisions/D-110.md), [D-111](docs/decisions/D-111.md)).
 - **Timeouts and retries:** up to 3 attempts per provider with full-jitter backoff, 60 s per attempt and 90 s per request ([D-050](docs/decisions/D-050.md)).
 - **Circuit breaker** per provider instance: 15 failures in the last 20 outcomes open it (rate limits and bad requests do not count) for 30 s, then one probe ([D-055](docs/decisions/D-055.md), [D-057](docs/decisions/D-057.md)).
+
 - **Provider fallback** on anything but a bad request, with 30 s of the deadline kept for the next provider ([D-060](docs/decisions/D-060.md), [D-061](docs/decisions/D-061.md)).
 - **Usage and cost:** one Postgres row per provider attempt, retries and failures included, with cost in integer nano-dollars, written off the response path ([D-095](docs/decisions/D-095.md), [D-096](docs/decisions/D-096.md), [D-099](docs/decisions/D-099.md)).
 - **Fault injection** for mock providers only, including a timed outage window ([D-064](docs/decisions/D-064.md)).
