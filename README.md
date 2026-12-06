@@ -7,57 +7,39 @@ A FastAPI service in front of the Claude and Gemini APIs that adds authenticatio
 ## How a request flows
 
 ```mermaid
----
-config:
-  look: classic
-  flowchart:
-    wrappingWidth: 260
----
-%% Layout aids only, invisible in the image: the subgraphs "top" and "stores" have no
-%% border or title, and the two "~~~" links draw nothing. They keep Client above the
-%% gateway, Postgres and Redis together, /metrics in the top row (so the request's arrow
-%% misses the gateway's title) and Prometheus below it. The classic look keeps every
-%% dotted edge dotted; mermaid 12's default look drew one of them solid.
-flowchart TB
-    subgraph top[" "]
-        client(["Client"])
-    end
-    subgraph gateway["Gateway: one FastAPI process"]
+flowchart LR
+    client(["Client"])
+    subgraph checks["Checks"]
+        direction TB
         auth["1. API key<br/>SHA-256, constant-time"]
         body["2. Body limit<br/>1 MiB"]
         limit["3. Rate limit<br/>token bucket"]
         valid["4. Validate<br/>schema, alias"]
-        cache{"5. Cache<br/>opt-in"}
-        router["6. Router<br/>timeouts, retries,<br/>breaker, fallback"]
-        adapters["Adapters<br/>Claude, Gemini, mock"]
-        usage["Usage queue<br/>one row per attempt"]
-        metrics["/metrics<br/>port 9100, internal"]
+        auth --> body --> limit --> valid
     end
-    subgraph stores[" "]
-        redis[("Redis<br/>buckets, cache")]
-        pg[("Postgres<br/>keys, usage")]
-    end
+    cache["5. Cache, opt-in<br/>hit: answered from Redis,<br/>no provider call"]
+    router["6. Router<br/>timeouts, retries,<br/>breaker, fallback"]
+    adapters["Adapters<br/>Claude, Gemini, mock"]
     claude["Claude API"]
     gemini["Gemini API"]
+    usage["Usage queue<br/>one row per attempt"]
+    pg[("Postgres<br/>keys, usage")]
+    redis[("Redis<br/>buckets, cache")]
+    metrics["/metrics<br/>port 9100, internal"]
     prom[("Prometheus")]
 
-    client -->|"POST /v1/chat"| auth --> body --> limit --> valid --> cache
+    client -->|"POST /v1/chat"| checks --> cache
     cache -->|"miss or bypass"| router --> adapters
-    adapters --> gemini
     adapters --> claude
-    cache -.->|"hit: no provider call"| client
-    auth -.-> pg
-    limit -.->|"Lua script"| redis
+    adapters --> gemini
+    checks -.-> pg
+    checks -.-> redis
     cache -.-> redis
     router -.-> usage -.->|"batched writes"| pg
     prom -.->|"scrapes every 5 s"| metrics
-    client ~~~ metrics
-    metrics ~~~ prom
-    style top fill:none,stroke:none
-    style stores fill:none,stroke:none
 ```
 
-The checks run cheapest first, and each one protects the next: a bad key is refused before the body is read, an oversized body before it costs a rate-limit token, and a limited request before it is parsed. The router tries the alias's providers in order. A stream can still move to the next provider until its first event reaches the client; after that it is committed. Prometheus scrapes the gateway's metrics from a separate internal port, 9100, never the public port 8000; in Compose that port is not published to the host. [FLOW.md](FLOW.md) is the full spec, and [docs/USAGE.md](docs/USAGE.md) walks through each step and every setting.
+The checks, cache, router, adapters, usage queue and `/metrics` run in one FastAPI process, and a cache hit returns without a provider call. The checks run cheapest first, and each one protects the next: a bad key is refused before the body is read, an oversized body before it costs a rate-limit token, and a limited request before it is parsed. The router tries the alias's providers in order. A stream can still move to the next provider until its first event reaches the client; after that it is committed. Prometheus scrapes the gateway's metrics from a separate internal port, 9100, never the public port 8000; in Compose that port is not published to the host. [FLOW.md](FLOW.md) is the full spec, and [docs/USAGE.md](docs/USAGE.md) walks through each step and every setting.
 
 ## Key results
 
