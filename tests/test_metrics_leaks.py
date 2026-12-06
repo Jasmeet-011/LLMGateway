@@ -245,7 +245,7 @@ async def test_the_scrape_body_and_render_hold_the_same_series_names() -> None:
 async def test_every_label_name_and_value_comes_from_a_fixed_set() -> None:
     metrics = new_metrics()
     await traffic(metrics)
-    names = {"alias", "status", "cache", "stream", "instance", "outcome", "from_instance"}
+    names = {"alias", "status", "cache", "stream", "provider_instance", "outcome", "from_instance"}
     names |= {"to_instance", "result", "direction", "from_state", "to_state", "le"}
     for sample in samples(metrics):
         assert set(sample.labels) <= names, sample.name
@@ -254,7 +254,7 @@ async def test_every_label_name_and_value_comes_from_a_fixed_set() -> None:
                 assert label_value in LABEL_VALUES[label], (sample.name, label)
             elif label == "status":
                 assert re.fullmatch(r"[1-5][0-9][0-9]", label_value), (sample.name, label)
-            elif label in ("instance", "from_instance", "to_instance"):
+            elif label in ("provider_instance", "from_instance", "to_instance"):
                 assert label_value in INSTANCES, (sample.name, label)
             elif label == "le":
                 float(label_value)

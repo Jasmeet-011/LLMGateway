@@ -18,7 +18,16 @@ D-131 names four things, and one more tests the claim behind them:
   with one, and neither body holds a metric name;
 - Prometheus's UI is published on `127.0.0.1:9090` only, and what it scraped holds no tenant name
   (D-128): the series of `gateway_requests_total` after a request from a named tenant carry the
-  labels of D-127 and nothing else.
+  labels of D-127 and nothing else;
+- the labels a config instance carries are `provider_instance`, not `instance`: Prometheus gives
+  every scraped series its own target label `instance` (`api:9100`) and renames a scraped label of
+  that name `exported_instance`, which the in-process tests cannot see (D-127, amended 2026-12-06).
+  After a request through the stack, Prometheus's query API finds
+  `gateway_provider_attempts_total{provider_instance="mock",outcome="success"}`, and every series
+  present of the five metrics that name an instance has `provider_instance` and no
+  `exported_instance`. The mock-only stack never changes a breaker's state, so
+  `gateway_breaker_transitions_total` has no series here; the unit test in
+  `test_metrics_registry.py` covers it.
 
 Not asserted, because it was not verified: what `docker compose port` prints for a port that is not
 published (an empty line, `:0` or an error differ between versions). The test accepts any of them
@@ -50,6 +59,22 @@ pytestmark = pytest.mark.integration
 WAIT = 30.0
 TENANT = "integration-metrics-tenant-x7"
 NAMES_OF_LABELS = {"__name__", "job", "instance", "alias", "status", "cache"}
+# The five metrics that name a config instance. The Compose stack runs the built-in mock-only
+# config (D-044), whose one instance is called `mock`.
+INSTANCE_METRICS = (
+    "gateway_provider_attempts_total",
+    "gateway_breaker_state",
+    "gateway_breaker_transitions_total",
+    "gateway_tokens_total",
+    "gateway_cost_nanodollars_total",
+)
+MOCK_QUERIES = (
+    'gateway_provider_attempts_total{provider_instance="mock",outcome="success"}',
+    'gateway_breaker_state{provider_instance="mock"}',
+    'gateway_tokens_total{provider_instance="mock",direction="input"}',
+    'gateway_tokens_total{provider_instance="mock",direction="output"}',
+    'gateway_cost_nanodollars_total{provider_instance="mock"}',
+)
 
 # Run inside the api container: a request with no key to the metrics port, as a script, because
 # the image has Python and no curl.
@@ -187,3 +212,33 @@ def test_what_prometheus_scraped_carries_no_tenant_key_or_request_id() -> None:
     )
     for secret in (TENANT, key_id, request_id, key):
         assert secret not in everything
+
+
+def test_prometheus_names_the_config_instance_provider_instance_not_exported_instance() -> None:
+    prometheus_url()
+    with gateway(shared_key()) as client:
+        for _ in range(3):
+            assert client.post("/v1/chat", json=BODY).status_code == 200
+    deadline = time.monotonic() + WAIT
+    found: dict[str, list[dict[str, Any]]] = {}
+    while time.monotonic() < deadline:
+        found = {
+            query: prometheus_get("/api/v1/query", query=query)["data"]["result"]
+            for query in MOCK_QUERIES
+        }
+        if all(found.values()):
+            break
+        time.sleep(1.0)
+    for query, result in found.items():
+        assert result, f"Prometheus has no series for {query} after 30 s"
+    # Every series of the five metrics, whatever its labels, in Prometheus.
+    for name in INSTANCE_METRICS:
+        series = prometheus_get("/api/v1/query", query=name)["data"]["result"]
+        for sample in series:
+            assert "exported_instance" not in sample["metric"], sample["metric"]
+            assert "provider_instance" in sample["metric"], sample["metric"]
+    # The instance label Prometheus attaches is the scrape target, not a provider.
+    attempts = prometheus_get("/api/v1/query", query=INSTANCE_METRICS[0])["data"]["result"]
+    assert attempts
+    assert {s["metric"]["provider_instance"] for s in attempts} == {"mock"}
+    assert {s["metric"]["instance"] for s in attempts} == {f"api:{METRICS_PORT}"}

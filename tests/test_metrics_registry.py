@@ -12,7 +12,10 @@ imported"), D-129 (the bucket constant "and a test pins them") and FLOW.md secti
   registry of prometheus-client is not used;
 - `BUCKETS` is D-129's tuple, and both histograms expose exactly those bounds and `+Inf`, 23 series
   per label combination;
-- each HELP text is fixed and non-empty, the same on every object and after traffic.
+- each HELP text is fixed and non-empty, the same on every object and after traffic;
+- no metric declares a label Prometheus attaches to every scraped series (`instance`, `job`), which
+  it would rename `exported_instance` or `exported_job`; the five metrics that name a config
+  instance call that label `provider_instance` (D-127 and D-128, amended 2026-12-06).
 
 Metrics are moved through the components that own them (a request through the app), never through
 `Metrics`' update methods, whose names are the builder's choice.
@@ -33,7 +36,21 @@ from metrics_support import (
     samples,
     value,
 )
-from stream_support import chat_body, stream_body
+from ratelimit_support import FakeLimiter
+from stream_support import (
+    CLAUDE_ENTRY,
+    FIRST,
+    Done,
+    Fail,
+    Text,
+    chat_body,
+    stream_body,
+    unavailable,
+    until,
+)
+from usage_support import Answer, UsageAdapter
+
+from llmgateway.breaker import BreakerPolicy
 
 EXPECTED_TYPES = {
     "gateway_requests_total": "counter",
@@ -210,3 +227,79 @@ async def test_bucket_counts_are_cumulative_and_the_last_one_equals_the_count() 
         value(rig_.metrics, "gateway_request_duration_seconds_count", alias="fast", stream="false")
         == 3
     )
+
+
+# Labels Prometheus attaches itself (D-127, amended 2026-12-06). Not a hard-coded list of the
+# metrics' own labels: any label with one of these names is the bug.
+TARGET_LABELS = {"instance", "job"}
+INSTANCE_METRICS = (
+    "gateway_provider_attempts_total",
+    "gateway_breaker_state",
+    "gateway_breaker_transitions_total",
+    "gateway_tokens_total",
+    "gateway_cost_nanodollars_total",
+)
+
+
+async def metrics_with_a_sample_of_every_family() -> Any:
+    """Drives the components that own the metrics (D-127) until every family has a labelled sample.
+
+    One failure opens the breaker, so the first entry's failure is an attempt, a transition, a
+    gauge change and a fallback; the second entry answers a plain request and a stream with
+    provider counts, so tokens and cost move; the limiter decides; a bad alias is a 400."""
+    rig_ = rig(
+        UsageAdapter(results=[Fail(unavailable())]),
+        UsageAdapter(
+            [Text("a"), Done(input_tokens=2, output_tokens=3)],
+            results=[Answer(input_tokens=4, output_tokens=5)],
+            provider_type="claude",
+        ),
+        entries=(FIRST, CLAUDE_ENTRY),
+        breaker_policy=BreakerPolicy(window_size=1, failure_threshold=1, cooldown=30.0),
+        limiter=FakeLimiter(),
+        record=True,
+    )
+    async with rig_.client() as client:
+        assert (await client.post("/v1/chat", json=chat_body())).status_code == 200
+        assert (await client.post("/v1/chat", json=stream_body())).status_code == 200
+        assert (await client.post("/v1/chat", json=chat_body(model="nope"))).status_code == 400
+    assert rig_.usage_store is not None
+    store = rig_.usage_store
+    await until(lambda: len(store.records) >= 3, "usage rows to be written")
+    await rig_.recorder.aclose()
+    return rig_.metrics
+
+
+@pytest.mark.asyncio
+async def test_no_metric_declares_a_label_named_instance_or_job() -> None:
+    metrics = await metrics_with_a_sample_of_every_family()
+    # Non-vacuity: every one of the eleven families has at least one sample to read labels from.
+    found = {re.sub(r"_(bucket|count|sum)$", "", s.name) for s in samples(metrics)}
+    assert found == set(METRIC_FAMILIES)
+    for sample in samples(metrics):
+        assert not TARGET_LABELS & set(sample.labels), (sample.name, sorted(sample.labels))
+    text = metrics.render().decode("utf-8")
+    assert re.search(r"[{,](instance|job)=", text) is None
+
+
+@pytest.mark.asyncio
+async def test_the_five_metrics_that_name_a_config_instance_carry_provider_instance() -> None:
+    metrics = await metrics_with_a_sample_of_every_family()
+    for name in INSTANCE_METRICS:
+        mine = [s for s in samples(metrics) if s.name == name]
+        assert mine, name
+        for sample in mine:
+            assert "provider_instance" in sample.labels, (name, sorted(sample.labels))
+    # The first entry's failure and the second's answer, each under its own config instance.
+    assert {
+        s.labels["provider_instance"] for s in samples(metrics) if s.name == INSTANCE_METRICS[0]
+    } == {
+        FIRST.instance,
+        CLAUDE_ENTRY.instance,
+    }
+    # The fallback counter keeps the names the response and the logs use for a move.
+    moves = [s for s in samples(metrics) if s.name == "gateway_fallbacks_total"]
+    assert moves
+    for sample in moves:
+        assert {"alias", "from_instance", "to_instance"} <= set(sample.labels)
+        assert "provider_instance" not in sample.labels

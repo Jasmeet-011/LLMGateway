@@ -286,11 +286,13 @@ def test_main_wires_one_metrics_into_the_app_the_router_the_recorder_and_the_lim
     assert scraped_value(scrape, duration, alias="mock", stream="false") == 3.0
     # The router's: attempts, and the breaker gauge at 0 for the one config instance.
     attempts = "gateway_provider_attempts_total"
-    assert scraped_value(scrape, attempts, instance="mock", outcome="success") == 3.0
-    assert scraped_value(scrape, "gateway_breaker_state", instance="mock") == 0.0
+    assert scraped_value(scrape, attempts, provider_instance="mock", outcome="success") == 3.0
+    assert scraped_value(scrape, "gateway_breaker_state", provider_instance="mock") == 0.0
     assert "redis" not in scrape
     # The recorder's: the mock's word counts, a cost of 0, and a queue-depth line.
-    tokens = scraped_value(scrape, "gateway_tokens_total", instance="mock", direction="input")
+    tokens = scraped_value(
+        scrape, "gateway_tokens_total", provider_instance="mock", direction="input"
+    )
     assert tokens is not None
     assert tokens > 0
     assert re.search(r"^gateway_usage_queue_depth [0-9.]+$", scrape, flags=re.MULTILINE)
@@ -372,7 +374,9 @@ for_router, for_recorder = Metrics(), Metrics()
 main.router_from_env(os.environ, for_router)
 main.recorder_from_env(os.environ, main.checked_prices(load_config(os.environ)), for_recorder)
 print(json.dumps({
-    "breaker": for_router.registry.get_sample_value("gateway_breaker_state", {"instance": "mock"}),
+    "breaker": for_router.registry.get_sample_value(
+        "gateway_breaker_state", {"provider_instance": "mock"}
+    ),
     "queue": for_recorder.registry.get_sample_value("gateway_usage_queue_depth"),
 }))
 """

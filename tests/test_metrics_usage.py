@@ -82,9 +82,11 @@ async def test_a_success_adds_its_provider_counts_and_its_cost_under_its_instanc
     )
     async with rig_.client() as client:
         assert (await client.post("/v1/chat", json=chat_body())).status_code == 200
-    assert value(rig_.metrics, TOKENS, instance=CLAUDE, direction="input") == 12
-    assert value(rig_.metrics, TOKENS, instance=CLAUDE, direction="output") == 3
-    assert value(rig_.metrics, COST, instance=CLAUDE) == 12 * PRICE_IN + 3 * PRICE_OUT == 2700
+    assert value(rig_.metrics, TOKENS, provider_instance=CLAUDE, direction="input") == 12
+    assert value(rig_.metrics, TOKENS, provider_instance=CLAUDE, direction="output") == 3
+    assert (
+        value(rig_.metrics, COST, provider_instance=CLAUDE) == 12 * PRICE_IN + 3 * PRICE_OUT == 2700
+    )
     await finish(rig_)
 
 
@@ -96,9 +98,9 @@ async def test_calls_add_up_and_the_cost_is_an_exact_integer() -> None:
     async with rig_.client() as client:
         for _ in range(3):
             await client.post("/v1/chat", json=chat_body())
-    assert value(rig_.metrics, TOKENS, instance=CLAUDE, direction="input") == 36
-    assert value(rig_.metrics, TOKENS, instance=CLAUDE, direction="output") == 9
-    cost = value(rig_.metrics, COST, instance=CLAUDE)
+    assert value(rig_.metrics, TOKENS, provider_instance=CLAUDE, direction="input") == 36
+    assert value(rig_.metrics, TOKENS, provider_instance=CLAUDE, direction="output") == 9
+    cost = value(rig_.metrics, COST, provider_instance=CLAUDE)
     assert cost == 8100
     assert cost == int(cost)
     await finish(rig_)
@@ -139,9 +141,9 @@ async def test_a_fallback_adds_tokens_only_under_the_instance_that_answered() ->
     rig_ = rig(first, second, entries=(CLAUDE_ENTRY, SECOND), record=True)
     async with rig_.client() as client:
         assert (await client.post("/v1/chat", json=chat_body())).status_code == 200
-    assert value(rig_.metrics, TOKENS, instance=SECOND.instance, direction="input") == 5
-    assert value(rig_.metrics, TOKENS, instance=SECOND.instance, direction="output") == 6
-    assert value(rig_.metrics, TOKENS, instance=CLAUDE, direction="input") == 0
+    assert value(rig_.metrics, TOKENS, provider_instance=SECOND.instance, direction="input") == 5
+    assert value(rig_.metrics, TOKENS, provider_instance=SECOND.instance, direction="output") == 6
+    assert value(rig_.metrics, TOKENS, provider_instance=CLAUDE, direction="input") == 0
     await finish(rig_)
 
 
@@ -156,9 +158,14 @@ async def test_the_real_mock_provider_adds_its_word_counts_and_a_cost_of_zero() 
     assert response.status_code == 200
     usage = response.json()["usage"]
     assert usage["input_tokens"] > 0
-    assert value(metrics, TOKENS, instance="mock", direction="input") == usage["input_tokens"]
-    assert value(metrics, TOKENS, instance="mock", direction="output") == usage["output_tokens"]
-    assert value(metrics, COST, instance="mock") == 0
+    assert (
+        value(metrics, TOKENS, provider_instance="mock", direction="input") == usage["input_tokens"]
+    )
+    assert (
+        value(metrics, TOKENS, provider_instance="mock", direction="output")
+        == usage["output_tokens"]
+    )
+    assert value(metrics, COST, provider_instance="mock") == 0
     await recorder.aclose()
 
 
@@ -173,9 +180,9 @@ async def test_a_stream_that_ends_adds_the_counts_of_its_end() -> None:
     async with rig_.client() as client:
         response = await client.post("/v1/chat", json=stream_body())
     assert response.status_code == 200
-    assert value(rig_.metrics, TOKENS, instance=CLAUDE, direction="input") == 4
-    assert value(rig_.metrics, TOKENS, instance=CLAUDE, direction="output") == 6
-    assert value(rig_.metrics, COST, instance=CLAUDE) == 4 * PRICE_IN + 6 * PRICE_OUT
+    assert value(rig_.metrics, TOKENS, provider_instance=CLAUDE, direction="input") == 4
+    assert value(rig_.metrics, TOKENS, provider_instance=CLAUDE, direction="output") == 6
+    assert value(rig_.metrics, COST, provider_instance=CLAUDE) == 4 * PRICE_IN + 6 * PRICE_OUT
     await finish(rig_)
 
 
@@ -187,9 +194,11 @@ async def test_a_stream_cut_short_adds_the_providers_last_reported_counts() -> N
         response = await client.post("/v1/chat", json=stream_body())
     assert response.status_code == 200
     assert "event: error" in response.text
-    assert value(rig_.metrics, TOKENS, instance=CLAUDE, direction="input") == 5
-    assert value(rig_.metrics, TOKENS, instance=CLAUDE, direction="output") == 7
-    assert value(rig_.metrics, COST, instance=CLAUDE) == 5 * PRICE_IN + 7 * PRICE_OUT == 4000
+    assert value(rig_.metrics, TOKENS, provider_instance=CLAUDE, direction="input") == 5
+    assert value(rig_.metrics, TOKENS, provider_instance=CLAUDE, direction="output") == 7
+    assert (
+        value(rig_.metrics, COST, provider_instance=CLAUDE) == 5 * PRICE_IN + 7 * PRICE_OUT == 4000
+    )
     await finish(rig_)
 
 
@@ -227,8 +236,8 @@ async def test_a_stream_the_client_left_adds_its_last_reported_counts_but_is_no_
     meter = recorder.meter(request_id="gw_left", principal=PRINCIPAL, alias="fast")
     served = await gateway.router.open_stream(chat_request(), meter=meter)
     await served.aclose("client_gone")
-    assert value(metrics, TOKENS, instance=CLAUDE, direction="input") == 2
-    assert value(metrics, TOKENS, instance=CLAUDE, direction="output") == 3
+    assert value(metrics, TOKENS, provider_instance=CLAUDE, direction="input") == 2
+    assert value(metrics, TOKENS, provider_instance=CLAUDE, direction="output") == 3
     assert total(metrics, "gateway_provider_attempts_total") == 0
     await recorder.aclose()
 
@@ -240,7 +249,7 @@ async def test_a_stream_drained_through_the_router_adds_once() -> None:
     gateway = Gateway(claude([Text("a"), Done(input_tokens=3, output_tokens=4)]), entries=ENTRIES)
     meter = recorder.meter(request_id="gw_once", principal=PRINCIPAL, alias="fast")
     await drain(await gateway.router.open_stream(chat_request(), meter=meter))
-    assert value(metrics, TOKENS, instance=CLAUDE, direction="input") == 3
+    assert value(metrics, TOKENS, provider_instance=CLAUDE, direction="input") == 3
     await recorder.aclose()
 
 
@@ -278,7 +287,7 @@ async def test_a_miss_that_calls_the_provider_adds_its_tokens_once() -> None:
             "/v1/chat", json=chat_body(), headers={"x-gateway-cache": "use"}
         )
     assert response.headers["x-gateway-cache"] == "miss"
-    assert value(rig_.metrics, TOKENS, instance=CLAUDE, direction="input") == 12
+    assert value(rig_.metrics, TOKENS, provider_instance=CLAUDE, direction="input") == 12
     await finish(rig_)
 
 

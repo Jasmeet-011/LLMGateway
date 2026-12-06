@@ -1,8 +1,8 @@
 """Tests for the router's metrics: `gateway_provider_attempts_total`, `gateway_breaker_state` and
 `gateway_fallbacks_total` (M19, D-127, D-095, D-059, D-061, FLOW.md sections 5, 6 and 14).
 
-Attempts (`instance`, `outcome`), one per adapter call whose outcome the provider decided, where
-the router reports the attempt to its meter, whether or not a meter is set:
+Attempts (`provider_instance`, `outcome`), one per adapter call whose outcome the provider
+decided, where the router reports the attempt to its meter, whether or not a meter is set:
 
 - one value per kind: `success`, `timeout` (a provider timeout, the router's own `attempt_timeout`,
   a stream's `stream_idle`), `unavailable` (a 503, a malformed 2xx, a stream with no end),
@@ -12,13 +12,14 @@ the router reports the attempt to its meter, whether or not a meter is set:
 - a stream counts once, when it ends: `success` at its end, or the kind of the failure that
   ended it, and nothing while it is still being read.
 
-Breaker transitions (`instance`, `from_state`, `to_state`): +1 on every state change of a config
-instance's breaker, where the gauge is set (D-127, amended), and nothing for a refusal, a neutral
-outcome or a late result.
+Breaker transitions (`provider_instance`, `from_state`, `to_state`): +1 on every state change of a
+config instance's breaker, where the gauge is set (D-127, amended), and nothing for a refusal, a
+neutral outcome or a late result.
 
-Breaker state (`instance`): 0 for every config instance as soon as the router is built, then 2 when
-the breaker opens, 1 when its first probe is let through after the cooldown, and 0 when that
-probe succeeds, read after each step on the fake clock. Only config instances ever appear.
+Breaker state (`provider_instance`): 0 for every config instance as soon as the router is built,
+then 2 when the breaker opens, 1 when its first probe is let through after the cooldown, and 0
+when that probe succeeds, read after each step on the fake clock. Only config instances ever
+appear.
 
 Fallbacks (`alias`, `from_instance`, `to_instance`): one per move to the next entry, for plain
 requests and for streams, and none for an error that does not fall back (a bad request).
@@ -93,7 +94,7 @@ def tripwire() -> BreakerPolicy:
 
 def attempts(metrics: Any) -> dict[tuple[str, str], float]:
     return {
-        (s.labels["instance"], s.labels["outcome"]): s.value
+        (s.labels["provider_instance"], s.labels["outcome"]): s.value
         for s in samples(metrics)
         if s.name == ATTEMPTS and s.value
     }
@@ -104,7 +105,7 @@ def transitions(metrics: Any, instance: str = FIRST.instance) -> dict[tuple[str,
     return {
         (s.labels["from_state"], s.labels["to_state"]): s.value
         for s in samples(metrics)
-        if s.name == TRANSITIONS and s.labels["instance"] == instance and s.value
+        if s.name == TRANSITIONS and s.labels["provider_instance"] == instance and s.value
     }
 
 
@@ -408,9 +409,9 @@ def test_every_config_instance_reads_0_as_soon_as_the_router_is_built() -> None:
     gateway, metrics = with_metrics(UsageAdapter(), UsageAdapter(), UsageAdapter())
     assert gateway.router is not None
     for instance in INSTANCES:
-        assert present(metrics, BREAKER, instance=instance)
-        assert value(metrics, BREAKER, instance=instance) == 0
-    assert labels_of(metrics, BREAKER, "instance") == INSTANCES
+        assert present(metrics, BREAKER, provider_instance=instance)
+        assert value(metrics, BREAKER, provider_instance=instance) == 0
+    assert labels_of(metrics, BREAKER, "provider_instance") == INSTANCES
 
 
 def test_an_instance_shared_by_two_aliases_is_one_series() -> None:
@@ -425,31 +426,31 @@ def test_an_instance_shared_by_two_aliases_is_one_series() -> None:
         },
         metrics=metrics,
     )
-    assert series_of(metrics, BREAKER) == {(("instance", "shared"),): 0.0}
+    assert series_of(metrics, BREAKER) == {(("provider_instance", "shared"),): 0.0}
 
 
 @pytest.mark.asyncio
 async def test_closed_open_half_open_closed_reads_0_2_1_0_after_each_step() -> None:
     gateway, metrics = with_metrics(UsageAdapter(), breaker_policy=tripwire())
     breaker = gateway.breaker()
-    read = [value(metrics, BREAKER, instance=FIRST.instance)]
-    assert present(metrics, BREAKER, instance=FIRST.instance)
+    read = [value(metrics, BREAKER, provider_instance=FIRST.instance)]
+    assert present(metrics, BREAKER, provider_instance=FIRST.instance)
 
     permit = breaker.acquire()
     assert permit is not None
     breaker.record_failure(permit)
     assert breaker.state == "open"
-    read.append(value(metrics, BREAKER, instance=FIRST.instance))
+    read.append(value(metrics, BREAKER, provider_instance=FIRST.instance))
 
     gateway.clock.advance(COOLDOWN)
     probe = breaker.acquire()
     assert probe is not None
     assert breaker.state == "half_open"
-    read.append(value(metrics, BREAKER, instance=FIRST.instance))
+    read.append(value(metrics, BREAKER, provider_instance=FIRST.instance))
 
     breaker.record_success(probe)
     assert breaker.state == "closed"
-    read.append(value(metrics, BREAKER, instance=FIRST.instance))
+    read.append(value(metrics, BREAKER, provider_instance=FIRST.instance))
 
     assert read == [0, 2, 1, 0]
 
@@ -461,10 +462,10 @@ async def test_a_failed_probe_reopens_the_breaker_and_reads_2_again() -> None:
     breaker = gateway.breaker()
     probe = breaker.acquire()
     assert probe is not None
-    assert value(metrics, BREAKER, instance=FIRST.instance) == 1
+    assert value(metrics, BREAKER, provider_instance=FIRST.instance) == 1
     breaker.record_failure(probe)
     assert breaker.state == "open"
-    assert value(metrics, BREAKER, instance=FIRST.instance) == 2
+    assert value(metrics, BREAKER, provider_instance=FIRST.instance) == 2
 
 
 @pytest.mark.asyncio
@@ -472,18 +473,18 @@ async def test_requests_that_fail_open_the_breaker_and_the_gauge_follows() -> No
     rig_ = rig(UsageAdapter(results=[Fail(unavailable())]), breaker_policy=tripwire())
     async with rig_.client() as client:
         assert (await client.post("/v1/chat", json=chat_body())).status_code == 502
-        assert value(rig_.metrics, BREAKER, instance=FIRST.instance) == 2
+        assert value(rig_.metrics, BREAKER, provider_instance=FIRST.instance) == 2
         assert (await client.post("/v1/chat", json=chat_body())).status_code == 503
-    assert value(rig_.metrics, BREAKER, instance=FIRST.instance) == 2
+    assert value(rig_.metrics, BREAKER, provider_instance=FIRST.instance) == 2
 
 
 @pytest.mark.asyncio
 async def test_one_instances_breaker_does_not_move_anothers_gauge() -> None:
     gateway, metrics = with_metrics(UsageAdapter(), UsageAdapter(), breaker_policy=tripwire())
     gateway.trip(FIRST)
-    assert value(metrics, BREAKER, instance=FIRST.instance) == 2
-    assert value(metrics, BREAKER, instance=SECOND.instance) == 0
-    assert present(metrics, BREAKER, instance=SECOND.instance)
+    assert value(metrics, BREAKER, provider_instance=FIRST.instance) == 2
+    assert value(metrics, BREAKER, provider_instance=SECOND.instance) == 0
+    assert present(metrics, BREAKER, provider_instance=SECOND.instance)
 
 
 @pytest.mark.asyncio
@@ -491,7 +492,7 @@ async def test_a_neutral_outcome_that_changes_no_state_leaves_the_gauge_alone() 
     gateway, metrics = with_metrics(UsageAdapter(results=[Fail(bad_request())]))
     with pytest.raises(ProviderError):
         await gateway.router.serve(plain())
-    assert value(metrics, BREAKER, instance=FIRST.instance) == 0
+    assert value(metrics, BREAKER, provider_instance=FIRST.instance) == 0
     assert gateway.breaker().state == "closed"
 
 
@@ -503,7 +504,7 @@ async def test_only_config_instances_are_in_the_breaker_gauge_whatever_else_has_
     rig_ = rig(UsageAdapter(), limiter=FakeLimiter(), cache=FakeCache())
     async with rig_.client() as client:
         await client.post("/v1/chat", json=chat_body(), headers={"x-gateway-cache": "use"})
-    names = labels_of(rig_.metrics, BREAKER, "instance")
+    names = labels_of(rig_.metrics, BREAKER, "provider_instance")
     assert names == {FIRST.instance}
     assert not any(name.startswith("redis") for name in names)
 
@@ -576,13 +577,13 @@ def test_a_full_cycle_adds_one_to_exactly_its_three_transitions() -> None:
     assert permit is not None
     breaker.record_failure(permit)
     assert transitions(metrics) == {("closed", "open"): 1.0}
-    assert value(metrics, BREAKER, instance=FIRST.instance) == 2
+    assert value(metrics, BREAKER, provider_instance=FIRST.instance) == 2
 
     gateway.clock.advance(COOLDOWN)
     probe = breaker.acquire()
     assert probe is not None
     assert transitions(metrics) == {("closed", "open"): 1.0, ("open", "half_open"): 1.0}
-    assert value(metrics, BREAKER, instance=FIRST.instance) == 1
+    assert value(metrics, BREAKER, provider_instance=FIRST.instance) == 1
 
     breaker.record_success(probe)
     assert transitions(metrics) == {
@@ -590,13 +591,25 @@ def test_a_full_cycle_adds_one_to_exactly_its_three_transitions() -> None:
         ("open", "half_open"): 1.0,
         ("half_open", "closed"): 1.0,
     }
-    assert value(metrics, BREAKER, instance=FIRST.instance) == 0
+    assert value(metrics, BREAKER, provider_instance=FIRST.instance) == 0
     # Nothing else: not (half_open, open) and not (open, closed), which this cycle never made.
     instance = FIRST.instance
     assert (
-        value(metrics, TRANSITIONS, instance=instance, from_state="half_open", to_state="open") == 0
+        value(
+            metrics,
+            TRANSITIONS,
+            provider_instance=instance,
+            from_state="half_open",
+            to_state="open",
+        )
+        == 0
     )
-    assert value(metrics, TRANSITIONS, instance=instance, from_state="open", to_state="closed") == 0
+    assert (
+        value(
+            metrics, TRANSITIONS, provider_instance=instance, from_state="open", to_state="closed"
+        )
+        == 0
+    )
     assert total(metrics, TRANSITIONS) == 3
 
 
@@ -631,7 +644,7 @@ def test_a_failed_probe_adds_half_open_to_open() -> None:
         ("open", "half_open"): 1.0,
         ("half_open", "open"): 1.0,
     }
-    assert value(metrics, BREAKER, instance=FIRST.instance) == 2
+    assert value(metrics, BREAKER, provider_instance=FIRST.instance) == 2
 
 
 def test_a_refusal_adds_no_transition() -> None:
@@ -703,7 +716,7 @@ def test_transitions_are_counted_per_instance() -> None:
     gateway.trip(SECOND)
     assert transitions(metrics, SECOND.instance) == {("closed", "open"): 1.0}
     assert transitions(metrics, FIRST.instance) == {}
-    assert labels_of(metrics, TRANSITIONS, "instance") == {SECOND.instance}
+    assert labels_of(metrics, TRANSITIONS, "provider_instance") == {SECOND.instance}
 
 
 @pytest.mark.asyncio
@@ -729,7 +742,7 @@ def test_only_the_three_states_are_transition_labels_and_no_redis_breaker_has_an
         rig_.metrics, TRANSITIONS, "to_state"
     )
     assert seen == {"closed", "open", "half_open"}
-    assert labels_of(rig_.metrics, TRANSITIONS, "instance") == {FIRST.instance}
+    assert labels_of(rig_.metrics, TRANSITIONS, "provider_instance") == {FIRST.instance}
 
 
 # Fallbacks
@@ -908,4 +921,4 @@ def test_two_aliases_sharing_an_instance_set_its_gauge_from_one_breaker_not_two(
     )
     assert sorted(built) == sorted([FIRST.instance, SECOND.instance])
     assert router.breaker(FIRST.instance) is router.breaker(FIRST.instance)
-    assert labels_of(metrics, BREAKER, "instance") == {FIRST.instance, SECOND.instance}
+    assert labels_of(metrics, BREAKER, "provider_instance") == {FIRST.instance, SECOND.instance}
