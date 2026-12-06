@@ -89,6 +89,10 @@ To call the real Claude and Gemini APIs (which costs money), to use the cache, o
 - **Fault injection** for mock providers only, including a timed outage window ([D-064](docs/decisions/D-064.md)).
 - **Prometheus metrics** on a separate internal port: requests and latency by alias, provider attempts by outcome, breaker state and transitions, fallbacks, rate-limit decisions, tokens and cost, with no tenant, key or request id in any label ([D-126](docs/decisions/D-126.md) to [D-128](docs/decisions/D-128.md)). Compose runs a Prometheus that scrapes it, with its UI on `127.0.0.1:9090`.
 
+[![Prometheus: successful provider attempts per second by provider_instance during a 30 s outage of mock-outage; traffic moves to mock-secondary and back](docs/results/prometheus-outage.png)](docs/results/prometheus-outage.png)
+
+Captured from a replay of the outage test with fallback on (k6, 50 req/s, 0 of 7,501 requests failed), not one of the pre-registered measured runs.
+
 ## Design decisions
 
 Every decision, with the alternatives it beat and its risks, has its own file in [docs/decisions/](docs/decisions/), indexed in [DECISIONS.md](DECISIONS.md). Five of them:
