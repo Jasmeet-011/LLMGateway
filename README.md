@@ -132,6 +132,16 @@ To call the real Claude and Gemini APIs (which costs money), to use the cache, o
 - **Timeouts and retries:** up to 3 attempts per provider with full-jitter backoff, 60 s per attempt and 90 s per request ([D-050](docs/decisions/D-050.md)).
 - **Circuit breaker** per provider instance: 15 failures in the last 20 outcomes open it (rate limits and bad requests do not count) for 30 s, then one probe ([D-055](docs/decisions/D-055.md), [D-057](docs/decisions/D-057.md)).
 
+```mermaid
+stateDiagram-v2
+    closed --> open: 15 failures in the last 20 outcomes
+    open --> half_open: 30 s cooldown
+    half_open --> closed: probe succeeds
+    half_open --> open: probe fails
+```
+
+Rate limits and bad requests do not count as failures.
+
 - **Provider fallback** on anything but a bad request, with 30 s of the deadline kept for the next provider ([D-060](docs/decisions/D-060.md), [D-061](docs/decisions/D-061.md)).
 - **Usage and cost:** one Postgres row per provider attempt, retries and failures included, with cost in integer nano-dollars, written off the response path ([D-095](docs/decisions/D-095.md), [D-096](docs/decisions/D-096.md), [D-099](docs/decisions/D-099.md)).
 - **Fault injection** for mock providers only, including a timed outage window ([D-064](docs/decisions/D-064.md)).
